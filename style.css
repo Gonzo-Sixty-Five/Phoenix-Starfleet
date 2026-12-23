@@ -1158,12 +1158,12 @@ kbd {
 }
 
 /* ============================================================================
-   APP-STORE MAIN MENU / FLOTTEN-KOMMANDO (Gold-Beveled + Cyan-Tech + Violet!)
+   APP-STORE MAIN MENU / FLOTTEN-KOMMANDO (Mockup-Matched Holographic v4.4)
    ============================================================================ */
 
 .menu-overlay {
   padding: 0;
-  background: #040610;
+  background: #050a18;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   overflow: hidden;
@@ -1171,12 +1171,14 @@ kbd {
 
 .menu-bg-art {
   position: absolute;
-  inset: -20px;
+  inset: -24px;
   background:
-    radial-gradient(circle at 50% 15%, rgba(162, 74, 255, 0.26) 0%, rgba(18, 28, 62, 0.14) 45%, rgba(3, 5, 14, 0.94) 100%),
-    url('assets/splash_keyart.jpg') center 35% / cover no-repeat;
-  filter: blur(16px) brightness(0.32) saturate(1.3);
-  transform: scale(1.06);
+    radial-gradient(circle at 60% 38%, rgba(44, 168, 224, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 22% 76%, rgba(40, 128, 210, 0.20) 0%, transparent 45%),
+    radial-gradient(circle at 82% 72%, rgba(132, 62, 198, 0.18) 0%, transparent 46%),
+    url('assets/splash_keyart.jpg') center 45% / cover no-repeat;
+  filter: blur(22px) brightness(0.28) saturate(1.18);
+  transform: scale(1.08);
   pointer-events: none;
 }
 
@@ -1185,138 +1187,146 @@ kbd {
   z-index: 2;
   width: 100%;
   height: 100%;
-  max-width: 780px;
+  max-width: 820px;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, rgba(8, 12, 28, 0.78) 0%, rgba(5, 9, 22, 0.88) 65%, rgba(4, 7, 18, 0.96) 100%);
-  border-left: 1px solid rgba(244, 194, 82, 0.16);
-  border-right: 1px solid rgba(244, 194, 82, 0.16);
-  padding-top: max(12px, env(safe-area-inset-top));
+  background: linear-gradient(180deg, rgba(6, 13, 30, 0.62) 0%, rgba(7, 15, 34, 0.72) 55%, rgba(5, 10, 24, 0.90) 100%);
+  padding-top: max(10px, env(safe-area-inset-top));
   padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
 
 .menu-header {
   flex: 0 0 auto;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
-  padding: 8px 16px 12px;
-  border-bottom: 1.5px solid rgba(244, 194, 82, 0.34);
-  background: linear-gradient(180deg, rgba(22, 16, 42, 0.55) 0%, rgba(6, 12, 28, 0.2) 100%);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  padding: 2px 16px 8px;
+  border-bottom: 1px solid rgba(75, 185, 255, 0.24);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
 }
 
+/* Chamfered Left "< COVER" Tech Pill */
 .nav-back-btn {
-  padding: 7px 12px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, rgba(16, 36, 62, 0.9), rgba(8, 18, 36, 0.95));
-  border: 1.5px solid rgba(242, 192, 82, 0.52);
-  color: #9ff6ff;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  padding: 1.5px;
+  border: none;
+  background: linear-gradient(180deg, #7beeff 0%, #3a8fc4 50%, #7beeff 100%);
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
   cursor: pointer;
-  box-shadow: inset 0 0 10px rgba(75, 228, 255, 0.16);
+  filter: drop-shadow(0 0 8px rgba(75, 228, 255, 0.32));
+}
+
+.nav-back-inner {
+  display: block;
+  padding: 7px 14px;
+  background: linear-gradient(180deg, rgba(16, 40, 74, 0.94), rgba(8, 20, 42, 0.96));
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  color: #dff8ff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
 }
 
 .menu-header-title {
-  text-align: center;
-  line-height: 1.05;
-}
-
-.menu-brand-lockup {
   display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 6px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
-.brand-phoenix {
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  background: linear-gradient(180deg, #fff2b2 0%, #f5b841 55%, #b86c16 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 8px rgba(255, 174, 66, 0.45));
-}
-
-.brand-starfleet {
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.18em;
-  background: linear-gradient(180deg, #e8feff 0%, #6fe8ff 65%, #2b92c4 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.menu-logo-img {
+  width: min(230px, 46vw);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 4px 16px rgba(255, 174, 66, 0.32)) drop-shadow(0 0 12px rgba(75, 228, 255, 0.25));
 }
 
 .menu-eyebrow {
   display: block;
   margin-top: 2px;
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.2em;
-  color: #c7a2ff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #9cb8d8;
 }
 
+/* Chamfered Gold Highscore Pill */
 .menu-score-pill {
+  padding: 1.5px;
+  background: linear-gradient(180deg, #fff0a4 0%, #e09e36 52%, #a86c1c 100%);
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+  filter: drop-shadow(0 0 10px rgba(246, 194, 78, 0.32));
+}
+
+.score-pill-inner {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, rgba(44, 30, 12, 0.78), rgba(18, 12, 8, 0.9));
-  border: 1.5px solid rgba(246, 198, 86, 0.55);
+  gap: 6px;
+  padding: 7px 12px;
+  background: linear-gradient(180deg, rgba(44, 34, 16, 0.92), rgba(20, 16, 10, 0.96));
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 800;
   color: #ffe48a;
-  box-shadow: 0 0 14px rgba(255, 192, 68, 0.18);
 }
 
+/* Full-Width Chamfered Sci-Fi Tab Bar */
 .menu-tabs {
   flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin: 10px 14px 6px;
-  padding: 4px;
-  border-radius: 13px;
-  background: rgba(5, 10, 24, 0.88);
-  border: 1.5px solid rgba(240, 190, 82, 0.34);
-  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6);
+  gap: 8px;
+  margin: 10px 16px 8px;
+  padding: 5px;
+  border-radius: 12px;
+  background: rgba(8, 17, 36, 0.72);
+  border: 1px solid rgba(90, 165, 235, 0.34);
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.45);
 }
 
 .menu-tab {
-  padding: 9px 6px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  background: transparent;
-  color: #8fa6c6;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  padding: 1.5px;
+  border: none;
+  background: rgba(90, 160, 225, 0.32);
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition: filter 0.16s ease, transform 0.12s ease;
+}
+
+.tab-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 6px;
+  background: linear-gradient(180deg, rgba(14, 28, 54, 0.88), rgba(9, 18, 38, 0.94));
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  color: #9bb4d4;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
 }
 
 .menu-tab.active {
-  background: linear-gradient(180deg, rgba(24, 92, 134, 0.85) 0%, rgba(10, 44, 72, 0.95) 100%);
-  border-color: rgba(250, 206, 98, 0.78);
-  color: #e6feff;
-  box-shadow:
-    inset 0 0 14px rgba(75, 228, 255, 0.32),
-    0 0 14px rgba(75, 228, 255, 0.25);
+  background: linear-gradient(135deg, #ffe588 0%, #6ef4ff 32%, #4be4ff 68%, #f8c454 100%);
+  filter: drop-shadow(0 0 10px rgba(75, 228, 255, 0.48));
+}
+
+.menu-tab.active .tab-inner {
+  background: linear-gradient(180deg, rgba(22, 92, 134, 0.92) 0%, rgba(12, 48, 82, 0.96) 100%);
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(110, 244, 255, 0.75);
+  box-shadow: inset 0 0 16px rgba(95, 240, 255, 0.35);
 }
 
 .menu-body {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 8px 16px 14px;
+  padding: 6px 16px 12px;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -1330,59 +1340,60 @@ kbd {
 
 .menu-section-label {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   color: #ffd86b;
-  margin: 12px 0 8px;
+  margin: 13px 0 9px;
   text-align: left;
   text-shadow: 0 0 10px rgba(255, 198, 72, 0.3);
 }
 
-/* Tab 1: Gold-Framed Fleet Spotlight (matches Key-Art Deflector & Gold Trim!) */
+/* Tab 1: Holographic Blueprint Spotlight Banner (matches Mockup!) */
 .fleet-spotlight {
   display: grid;
-  grid-template-columns: 114px 1fr;
-  gap: 14px;
+  grid-template-columns: 146px 1fr;
+  gap: 16px;
   align-items: center;
-  padding: 14px;
-  border-radius: 14px;
+  padding: 14px 18px;
+  border-radius: 16px;
   background:
-    radial-gradient(circle at 18% 50%, rgba(75, 228, 255, 0.22), transparent 55%),
-    radial-gradient(circle at 88% 20%, rgba(178, 86, 255, 0.2), transparent 55%),
-    linear-gradient(135deg, rgba(12, 26, 52, 0.92), rgba(10, 12, 30, 0.95));
-  border: 1.5px solid rgba(246, 198, 86, 0.62);
+    radial-gradient(circle at 14% 50%, rgba(65, 218, 255, 0.20), transparent 46%),
+    linear-gradient(180deg, rgba(14, 30, 60, 0.76) 0%, rgba(9, 20, 44, 0.84) 100%);
+  border: 1.5px solid rgba(98, 185, 255, 0.42);
   box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.55),
-    inset 0 0 22px rgba(75, 228, 255, 0.14);
+    0 12px 30px rgba(0, 0, 0, 0.42),
+    inset 0 0 26px rgba(75, 228, 255, 0.10);
 }
 
 .spotlight-visual {
   position: relative;
-  height: 112px;
+  width: 144px;
+  height: 134px;
   display: grid;
   place-items: center;
 }
 
-.spotlight-glow {
+.blueprint-reticle {
   position: absolute;
-  width: 102px;
-  height: 102px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(90, 234, 255, 0.38);
-  background: radial-gradient(circle, rgba(75, 228, 255, 0.34), rgba(168, 82, 255, 0.12) 56%, transparent 74%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .spotlight-visual img {
   position: relative;
-  width: 86px;
-  height: 100px;
+  z-index: 2;
+  width: 92px;
+  height: 108px;
   object-fit: contain;
-  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 16px rgba(75, 228, 255, 0.48));
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 14px rgba(75, 228, 255, 0.45));
 }
 
 .spotlight-info {
   text-align: left;
+  min-width: 0;
 }
 
 .spotlight-head {
@@ -1390,51 +1401,126 @@ kbd {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.spotlight-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .spotlight-head h3 {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 900;
   color: #ffffff;
+  letter-spacing: 0.02em;
 }
 
-.lives-pill {
-  padding: 3px 9px;
+.spotlight-gold-badge {
+  padding: 3px 10px;
   border-radius: 99px;
-  background: rgba(75, 228, 255, 0.16);
-  border: 1px solid rgba(110, 240, 255, 0.55);
-  color: #8df6ff;
+  background: linear-gradient(180deg, rgba(78, 56, 18, 0.82), rgba(44, 30, 12, 0.92));
+  border: 1px solid rgba(250, 204, 92, 0.72);
+  color: #ffe48a;
   font-family: var(--font-mono);
   font-size: 9.5px;
   font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.lives-pill {
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: rgba(16, 48, 92, 0.65);
+  border: 1px solid rgba(100, 198, 255, 0.6);
+  color: #cfefff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
 }
 
 .spotlight-role {
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
-  color: #ffd86b;
-  margin: 2px 0 10px;
+  color: #f6ba46;
+  margin: 2px 0 11px;
 }
 
 .spotlight-stats {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .spot-stat {
   display: grid;
-  grid-template-columns: 52px 1fr;
+  grid-template-columns: 54px 1fr 68px;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 700;
-  color: var(--text-muted);
+  color: #a4bddc;
+}
+
+.spot-pct {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #ffe285;
+  white-space: nowrap;
+}
+
+/* Segmented Holographic Progress Bars (10 cells in Spotlight, 5 cells in Cards) */
+.seg-bar {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  padding: 2px;
+  border-radius: 99px;
+  background: rgba(4, 10, 24, 0.7);
+  border: 1px solid rgba(85, 165, 235, 0.25);
+}
+
+.seg-cell {
+  height: 8px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.seg-cell.lit-1,
+.seg-cell.lit-2,
+.seg-cell.lit-3 {
+  background: linear-gradient(90deg, #2780e6, #3ca8ff);
+  box-shadow: 0 0 6px rgba(60, 168, 255, 0.55);
+}
+
+.seg-cell.lit-4,
+.seg-cell.lit-5 {
+  background: linear-gradient(90deg, #3cc2ff, #6bf0e8);
+  box-shadow: 0 0 6px rgba(107, 240, 232, 0.55);
+}
+
+.seg-cell.lit-6,
+.seg-cell.lit-7 {
+  background: linear-gradient(90deg, #86f0c8, #e6dc78);
+  box-shadow: 0 0 6px rgba(230, 220, 120, 0.5);
+}
+
+.seg-cell.lit-8,
+.seg-cell.lit-9,
+.seg-cell.lit-10 {
+  background: linear-gradient(90deg, #f6c858, #ffa23e);
+  box-shadow: 0 0 7px rgba(255, 178, 72, 0.65);
 }
 
 .spot-bar {
-  height: 6px;
+  height: 7px;
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.1);
   overflow: hidden;
@@ -1451,18 +1537,85 @@ kbd {
   background: linear-gradient(90deg, #e89624, #ffe680);
 }
 
-/* Harmonize Ship Cards in Menu with Gold-Cyan Bezel */
+/* 3x2 Ship Selection Cards (Exact Mockup Look: Gold Frame + Cyan Corner Glow!) */
+.menu-overlay .ship-grid {
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
 .menu-overlay .ship-card {
-  background: linear-gradient(180deg, rgba(12, 22, 44, 0.86), rgba(7, 13, 28, 0.94));
-  border-color: rgba(110, 175, 235, 0.26);
+  position: relative;
+  padding: 12px 11px 11px;
+  border-radius: 13px;
+  background: rgba(10, 20, 42, 0.72);
+  border: 1.5px solid rgba(95, 165, 235, 0.30);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .menu-overlay .ship-card.selected {
   border-color: #f8ca5c;
-  background: linear-gradient(180deg, rgba(22, 54, 88, 0.94), rgba(12, 22, 48, 0.96));
+  background:
+    radial-gradient(circle at 50% 24%, rgba(75, 228, 255, 0.28), transparent 62%),
+    linear-gradient(180deg, rgba(18, 48, 84, 0.88) 0%, rgba(10, 22, 48, 0.92) 100%);
   box-shadow:
-    0 0 20px rgba(75, 228, 255, 0.34),
-    inset 0 0 16px rgba(250, 206, 98, 0.18);
+    0 0 22px rgba(248, 202, 92, 0.28),
+    0 0 18px rgba(75, 228, 255, 0.26),
+    inset 0 0 0 1.5px rgba(105, 240, 255, 0.55);
+}
+
+.menu-overlay .ship-card img {
+  width: 66px;
+  height: 70px;
+  margin-bottom: 6px;
+}
+
+.menu-overlay .ship-name {
+  font-size: 13.5px;
+}
+
+.menu-overlay .ship-role {
+  font-size: 10.5px;
+  margin: 2px 0 9px;
+}
+
+.menu-overlay .mini-stat {
+  grid-template-columns: 44px 1fr;
+  gap: 6px;
+  font-size: 9.5px;
+}
+
+.mini-seg-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2.5px;
+  padding: 1.5px;
+  border-radius: 99px;
+  background: rgba(4, 10, 22, 0.65);
+  border: 1px solid rgba(85, 155, 225, 0.22);
+}
+
+.mini-seg-cell {
+  height: 5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mini-seg-cell.m-1,
+.mini-seg-cell.m-2 {
+  background: linear-gradient(90deg, #2b86e8, #48b8ff);
+}
+
+.mini-seg-cell.m-3 {
+  background: linear-gradient(90deg, #52d8ff, #7df4dc);
+}
+
+.mini-seg-cell.m-4 {
+  background: linear-gradient(90deg, #c2e88a, #f6c456);
+}
+
+.mini-seg-cell.m-5 {
+  background: linear-gradient(90deg, #f8b448, #ff7e48);
 }
 
 /* Tab 2: Mission & Sectors */
@@ -1476,13 +1629,13 @@ kbd {
   padding: 10px 8px;
   border-radius: 10px;
   text-align: center;
-  background: rgba(10, 18, 38, 0.88);
-  border: 1.5px solid rgba(110, 175, 235, 0.28);
+  background: rgba(10, 18, 38, 0.82);
+  border: 1.5px solid rgba(100, 170, 235, 0.30);
 }
 
 .segmented-diff .diff-pill.selected {
   border-color: #f8ca5c;
-  background: linear-gradient(180deg, rgba(22, 86, 124, 0.85), rgba(10, 38, 66, 0.95));
+  background: linear-gradient(180deg, rgba(22, 86, 124, 0.88), rgba(10, 38, 66, 0.95));
   color: #e6feff;
   box-shadow: 0 0 14px rgba(75, 228, 255, 0.3);
 }
@@ -1499,8 +1652,8 @@ kbd {
   gap: 10px;
   padding: 11px 12px;
   border-radius: 12px;
-  background: rgba(12, 20, 44, 0.86);
-  border: 1.5px solid rgba(154, 108, 255, 0.32);
+  background: rgba(12, 22, 46, 0.80);
+  border: 1.5px solid rgba(110, 175, 240, 0.30);
   text-align: left;
   color: var(--text-main);
   cursor: pointer;
@@ -1509,14 +1662,14 @@ kbd {
 
 .mode-card.mode-warp.selected {
   border-color: #72f2ff;
-  background: linear-gradient(135deg, rgba(32, 68, 128, 0.65), rgba(86, 36, 152, 0.55));
-  box-shadow: 0 0 20px rgba(75, 228, 255, 0.36);
+  background: linear-gradient(135deg, rgba(24, 72, 130, 0.72), rgba(78, 34, 148, 0.58));
+  box-shadow: 0 0 18px rgba(75, 228, 255, 0.36);
 }
 
 .mode-card.mode-boss.selected {
   border-color: #f8ca5c;
-  background: linear-gradient(135deg, rgba(112, 24, 68, 0.65), rgba(62, 18, 86, 0.6));
-  box-shadow: 0 0 20px rgba(212, 92, 255, 0.38);
+  background: linear-gradient(135deg, rgba(106, 24, 62, 0.72), rgba(56, 18, 82, 0.62));
+  box-shadow: 0 0 18px rgba(248, 202, 92, 0.34);
 }
 
 .mode-icon {
@@ -1558,8 +1711,8 @@ kbd {
 .round-group {
   padding: 8px 9px;
   border-radius: 12px;
-  background: rgba(9, 15, 34, 0.84);
-  border: 1px solid rgba(244, 194, 82, 0.24);
+  background: rgba(10, 18, 38, 0.78);
+  border: 1px solid rgba(95, 165, 235, 0.28);
 }
 
 .round-title {
@@ -1581,7 +1734,7 @@ kbd {
 .sector-tile {
   padding: 8px 4px;
   border-radius: 8px;
-  background: rgba(14, 28, 52, 0.9);
+  background: rgba(14, 28, 52, 0.86);
   border: 1px solid rgba(100, 175, 245, 0.26);
   color: var(--text-muted);
   font-family: var(--font-mono);
@@ -1592,7 +1745,7 @@ kbd {
 }
 
 .sector-tile.selected {
-  background: linear-gradient(180deg, rgba(24, 92, 134, 0.88), rgba(10, 44, 72, 0.96));
+  background: linear-gradient(180deg, rgba(24, 92, 134, 0.90), rgba(10, 44, 72, 0.96));
   border-color: #f8ca5c;
   color: #ffffff;
   box-shadow: 0 0 12px rgba(75, 228, 255, 0.34);
@@ -1602,7 +1755,7 @@ kbd {
   margin-top: 10px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(16, 26, 56, 0.86), rgba(32, 16, 56, 0.72));
+  background: linear-gradient(135deg, rgba(16, 28, 58, 0.84), rgba(30, 18, 54, 0.72));
   border: 1px solid rgba(246, 198, 86, 0.42);
   text-align: left;
   font-size: 11.5px;
@@ -1621,7 +1774,7 @@ kbd {
 .medals-progress-bar {
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(14, 20, 42, 0.86);
+  background: rgba(12, 22, 46, 0.82);
   border: 1.5px solid rgba(246, 198, 86, 0.42);
   margin-bottom: 8px;
 }
@@ -1639,8 +1792,8 @@ kbd {
 .settings-card {
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(9, 15, 34, 0.84);
-  border: 1px solid rgba(244, 194, 82, 0.25);
+  background: rgba(10, 18, 38, 0.80);
+  border: 1px solid rgba(95, 165, 235, 0.28);
 }
 
 .settings-toggles {
@@ -1674,16 +1827,17 @@ kbd {
   font-size: 10.5px;
 }
 
-/* Pinned Bottom Launch Dock with Key-Art Style Gold-Beveled Cyan-Tech START Button! */
+/* Pinned Bottom Launch Dock with Glowing Cyan Divider & Double-Beveled START Button */
 .menu-footer {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 11px 16px 4px;
-  border-top: 1.5px solid rgba(246, 198, 86, 0.38);
-  background: linear-gradient(180deg, rgba(10, 14, 32, 0.92), rgba(4, 7, 18, 0.98));
+  gap: 14px;
+  padding: 12px 18px 6px;
+  border-top: 1.5px solid rgba(80, 192, 255, 0.32);
+  background: linear-gradient(180deg, rgba(8, 15, 34, 0.82), rgba(4, 8, 20, 0.96));
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.4);
 }
 
 .loadout-summary {
@@ -1691,39 +1845,41 @@ kbd {
   flex-direction: column;
   text-align: left;
   min-width: 0;
+  gap: 2px;
 }
 
 .loadout-label {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 9.5px;
   letter-spacing: 0.16em;
-  color: #f4c65c;
+  color: #8ea9c7;
 }
 
 .loadout-summary strong {
-  font-size: 12.5px;
-  color: #eaf7ff;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Iconic Chamfered Gold-Bezel + Glowing Cyan-Glass START Button matching the Splash Art! */
+/* Iconic Double-Beveled Gold-Corner + Cyan-Glass START Button matching the Mockup! */
 .bevel-start-btn {
   position: relative;
-  padding: 3px;
+  padding: 3.5px;
   border: none;
-  background: linear-gradient(180deg, #fff1aa 0%, #e5a93c 45%, #8a5a18 75%, #f2c45a 100%);
-  clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px), calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
+  background: linear-gradient(135deg, #fff1a6 0%, #e4a336 22%, #6ef2ff 50%, #e4a336 78%, #fff1a6 100%);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
   cursor: pointer;
   flex-shrink: 0;
-  filter: drop-shadow(0 0 16px rgba(75, 228, 255, 0.45)) drop-shadow(0 4px 14px rgba(0, 0, 0, 0.75));
+  filter: drop-shadow(0 0 18px rgba(75, 228, 255, 0.5)) drop-shadow(0 4px 16px rgba(0, 0, 0, 0.8));
   transition: transform 0.13s ease, filter 0.16s ease;
 }
 
 .bevel-start-btn:hover {
   transform: translateY(-1px);
-  filter: drop-shadow(0 0 22px rgba(75, 228, 255, 0.7)) brightness(1.06);
+  filter: drop-shadow(0 0 24px rgba(105, 240, 255, 0.78)) brightness(1.07);
 }
 
 .bevel-start-btn:active {
@@ -1732,21 +1888,21 @@ kbd {
 
 .bevel-btn-inner {
   display: block;
-  padding: 11px 30px;
-  background: radial-gradient(ellipse at 50% 35%, #238cb5 0%, #0d4466 58%, #07223a 100%);
+  padding: 12px 38px;
+  background: radial-gradient(ellipse at 50% 35%, #2a9ec8 0%, #105076 58%, #082844 100%);
   clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 11px, 100% calc(100% - 11px), calc(100% - 11px) 100%, 11px 100%, 0 calc(100% - 11px), 0 11px);
-  color: #e8fcff;
+  color: #edfaff;
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 900;
   letter-spacing: 0.2em;
-  padding-left: calc(30px + 0.2em);
-  text-shadow: 0 0 14px rgba(120, 245, 255, 0.85), 0 2px 4px rgba(0, 0, 0, 0.7);
-  box-shadow: inset 0 0 16px rgba(95, 238, 255, 0.42);
+  padding-left: calc(38px + 0.2em);
+  text-shadow: 0 0 14px rgba(135, 248, 255, 0.9), 0 2px 4px rgba(0, 0, 0, 0.7);
+  box-shadow: inset 0 0 18px rgba(100, 242, 255, 0.48);
 }
 
 .menu-launch-btn {
-  min-width: 152px;
+  min-width: 172px;
 }
 
 .summary-stats {
@@ -1841,17 +1997,29 @@ kbd {
   }
 
   .fleet-spotlight {
-    grid-template-columns: 92px 1fr;
-    padding: 11px;
+    grid-template-columns: 102px 1fr;
+    gap: 10px;
+    padding: 11px 12px;
   }
 
   .spotlight-visual {
-    height: 92px;
+    width: 102px;
+    height: 102px;
   }
 
   .spotlight-visual img {
-    width: 72px;
-    height: 84px;
+    width: 68px;
+    height: 80px;
+  }
+
+  .spotlight-head h3 {
+    font-size: 16px;
+  }
+
+  .spot-stat {
+    grid-template-columns: 46px 1fr 56px;
+    gap: 6px;
+    font-size: 9.5px;
   }
 }
 

@@ -1,6 +1,6 @@
-import { GAME_WIDTH, GAME_HEIGHT } from './config.js?v=4.3';
-import { assets } from './assets.js?v=4.3';
-import { getAsteroidBank } from './wormhole.js?v=4.3';
+import { GAME_WIDTH, GAME_HEIGHT } from './config.js?v=4.4';
+import { assets } from './assets.js?v=4.4';
+import { getAsteroidBank } from './wormhole.js?v=4.4';
 
 export class Renderer {
   constructor(canvas) {

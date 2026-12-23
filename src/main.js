@@ -10,13 +10,13 @@ import {
   getBossForSector,
   POWERUP_TYPES,
   HANGAR_UPGRADES,
-} from './config.js?v=4.3';
-import { assets } from './assets.js?v=4.3';
-import { sound } from './audio.js?v=4.3';
-import { StarfieldBackground } from './background.js?v=4.3';
-import { GamepadManager } from './gamepad.js?v=4.3';
-import { SlipstreamWormhole } from './wormhole.js?v=4.3';
-import { MedalManager, MEDAL_CATALOG } from './medals.js?v=4.3';
+} from './config.js?v=4.4';
+import { assets } from './assets.js?v=4.4';
+import { sound } from './audio.js?v=4.4';
+import { StarfieldBackground } from './background.js?v=4.4';
+import { GamepadManager } from './gamepad.js?v=4.4';
+import { SlipstreamWormhole } from './wormhole.js?v=4.4';
+import { MedalManager, MEDAL_CATALOG } from './medals.js?v=4.4';
 import {
   Player,
   Enemy,
@@ -29,8 +29,8 @@ import {
   FloatingText,
   PlayerDestructionFX,
   BossDestructionFX,
-} from './entities.js?v=4.3';
-import { Renderer } from './renderer.js?v=4.3';
+} from './entities.js?v=4.4';
+import { Renderer } from './renderer.js?v=4.4';
 
 const HIGHSCORE_KEY = 'phoenix_starfleet_highscore_v1';
 const PREFS_KEY = 'phoenix_starfleet_prefs_v1';
@@ -74,11 +74,15 @@ class PhoenixStarfleetGame {
 
     this.elSpotlightImg = document.getElementById('spotlight-img');
     this.elSpotlightName = document.getElementById('spotlight-name');
+    this.elSpotlightBadge = document.getElementById('spotlight-badge');
     this.elSpotlightRole = document.getElementById('spotlight-role');
     this.elSpotlightLives = document.getElementById('spotlight-lives');
     this.elSpotSpeed = document.getElementById('spot-speed');
     this.elSpotFire = document.getElementById('spot-fire');
     this.elSpotShield = document.getElementById('spot-shield');
+    this.elSpotSpeedVal = document.getElementById('spot-speed-val');
+    this.elSpotFireVal = document.getElementById('spot-fire-val');
+    this.elSpotShieldVal = document.getElementById('spot-shield-val');
     this.elMissionPreview = document.getElementById('mission-preview-card');
     this.elMenuLoadoutText = document.getElementById('menu-loadout-text');
     this.btnModeWarp = document.getElementById('mode-card-warp');
@@ -212,6 +216,29 @@ class PhoenixStarfleetGame {
     requestAnimationFrame((t) => this._loop(t));
   }
 
+  _renderMiniSegBar(pct) {
+    const lit = Math.max(1, Math.min(5, Math.round(pct / 20)));
+    let html = '<div class="mini-seg-bar">';
+    for (let i = 1; i <= 5; i++) {
+      html += `<span class="mini-seg-cell${i <= lit ? ` m-${i}` : ''}"></span>`;
+    }
+    return html + '</div>';
+  }
+
+  _renderSpotlightSegBar(elBar, elVal, pct) {
+    if (elBar) {
+      const lit = Math.max(1, Math.min(10, Math.round(pct / 10)));
+      let html = '';
+      for (let i = 1; i <= 10; i++) {
+        html += `<span class="seg-cell${i <= lit ? ` lit-${i}` : ''}"></span>`;
+      }
+      elBar.innerHTML = html;
+    }
+    if (elVal) {
+      elVal.textContent = pct >= 100 ? '100% MAX' : `${pct}%`;
+    }
+  }
+
   _buildShipSelector() {
     this.shipSelector.innerHTML = '';
     Object.values(PLAYER_SHIPS).forEach((ship) => {
@@ -224,9 +251,9 @@ class PhoenixStarfleetGame {
         <div class="ship-name">${ship.name}</div>
         <div class="ship-role">${ship.role}</div>
         <div class="ship-stats">
-          <div class="mini-stat"><span>TEMPO</span><div class="mini-bar"><div class="mini-fill" style="width:${ship.stats.speed}%"></div></div></div>
-          <div class="mini-stat"><span>FEUER</span><div class="mini-bar"><div class="mini-fill" style="width:${ship.stats.firepower}%"></div></div></div>
-          <div class="mini-stat"><span>SCHILD</span><div class="mini-bar"><div class="mini-fill" style="width:${ship.stats.shield}%"></div></div></div>
+          <div class="mini-stat"><span>TEMPO</span>${this._renderMiniSegBar(ship.stats.speed)}</div>
+          <div class="mini-stat"><span>FEUER</span>${this._renderMiniSegBar(ship.stats.firepower)}</div>
+          <div class="mini-stat"><span>SCHILD</span>${this._renderMiniSegBar(ship.stats.shield)}</div>
         </div>
       `;
       card.addEventListener('click', () => {
@@ -341,14 +368,18 @@ class PhoenixStarfleetGame {
     const ship = PLAYER_SHIPS[this.selectedShipId] || PLAYER_SHIPS.vanguard;
     const diff = DIFFICULTY_MODES[this.difficultyId] || DIFFICULTY_MODES.normal;
 
-    // 1. Fleet Tab Spotlight Card
+    // 1. Fleet Tab Holographic Blueprint Spotlight Card (10-cell segmented bars + % MAX!)
     if (this.elSpotlightImg) this.elSpotlightImg.src = ship.sprite;
     if (this.elSpotlightName) this.elSpotlightName.textContent = ship.name;
+    if (this.elSpotlightBadge) {
+      const avg = Math.round((ship.stats.speed + ship.stats.firepower + ship.stats.shield) / 3);
+      this.elSpotlightBadge.textContent = avg >= 90 ? '★ ELITE-KLASSE ★' : '★ STERNENFLOTTE ★';
+    }
     if (this.elSpotlightRole) this.elSpotlightRole.textContent = ship.role;
     if (this.elSpotlightLives) this.elSpotlightLives.textContent = `${ship.lives + (diff.extraLives || 0)} SCHIFFE`;
-    if (this.elSpotSpeed) this.elSpotSpeed.style.width = `${ship.stats.speed}%`;
-    if (this.elSpotFire) this.elSpotFire.style.width = `${ship.stats.firepower}%`;
-    if (this.elSpotShield) this.elSpotShield.style.width = `${ship.stats.shield}%`;
+    this._renderSpotlightSegBar(this.elSpotSpeed, this.elSpotSpeedVal, ship.stats.speed);
+    this._renderSpotlightSegBar(this.elSpotFire, this.elSpotFireVal, ship.stats.firepower);
+    this._renderSpotlightSegBar(this.elSpotShield, this.elSpotShieldVal, ship.stats.shield);
 
     // 2. Active Mission Label & Preview Card
     let missionLabel = `Sektor ${this.startOption}`;

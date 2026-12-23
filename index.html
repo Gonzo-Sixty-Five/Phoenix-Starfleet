@@ -11,8 +11,8 @@
   <meta name="theme-color" content="#02040b" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-  <title>PHOENIX: STARFLEET HD v4.3</title>
-  <link rel="stylesheet" href="style.css?v=4.3" />
+  <title>PHOENIX: STARFLEET HD v4.4</title>
+  <link rel="stylesheet" href="style.css?v=4.4" />
 </head>
 
 <body>
@@ -116,7 +116,7 @@
                 <strong id="splash-highscore">000000</strong>
               </div>
               <div class="splash-top-right">
-                <span class="version-chip">v4.3</span>
+                <span class="version-chip">v4.4</span>
                 <button id="splash-audio-btn" type="button" class="icon-circle-btn" title="Musik an/aus">♪</button>
               </div>
             </div>
@@ -133,51 +133,83 @@
           </div>
         </div>
 
-        <!-- APP-STORE SCREEN 2: Matching Gold-Beveled & Cyan-Tech Flotten-Kommando Menu -->
+        <!-- APP-STORE SCREEN 2: Mockup-Matched Gold/Cyan Holographic Flotten-Kommando Menu (v4.4) -->
         <div id="overlay-menu" class="overlay menu-overlay hidden">
           <div class="menu-bg-art" aria-hidden="true"></div>
           <div class="menu-shell">
             <div class="menu-header">
-              <button id="btn-menu-back" type="button" class="nav-back-btn">‹ COVER</button>
+              <button id="btn-menu-back" type="button" class="nav-back-btn">
+                <span class="nav-back-inner">‹ COVER</span>
+              </button>
               <div class="menu-header-title">
-                <div class="menu-brand-lockup">
-                  <span class="brand-phoenix">PHOENIX</span>
-                  <span class="brand-starfleet">STARFLEET</span>
-                </div>
-                <span class="menu-eyebrow">FLOTTEN-KOMMANDO // v4.3</span>
+                <img class="menu-logo-img" src="assets/phoenix_logo.png" alt="PHOENIX STARFLEET" />
+                <span class="menu-eyebrow">FLOTTEN-KOMMANDO // v4.4</span>
               </div>
               <div class="menu-score-pill">
-                <span>🏆</span>
-                <strong id="menu-highscore">000000</strong>
+                <span class="score-pill-inner"><span>🏆</span><strong id="menu-highscore">000000</strong></span>
               </div>
             </div>
 
-            <!-- iOS Segmented Tab Bar -->
+            <!-- Chamfered Sci-Fi Segmented Tab Bar -->
             <div class="menu-tabs" role="tablist">
-              <button type="button" class="menu-tab active" data-tab="fleet">🚀 FLOTTE</button>
-              <button type="button" class="menu-tab" data-tab="mission">🌌 MISSION</button>
-              <button type="button" class="menu-tab" data-tab="medals">🏅 ORDEN <span id="medals-count">0/10</span></button>
+              <button type="button" class="menu-tab active" data-tab="fleet"><span class="tab-inner">🚀 FLOTTE</span></button>
+              <button type="button" class="menu-tab" data-tab="mission"><span class="tab-inner">🗺 MISSION</span></button>
+              <button type="button" class="menu-tab" data-tab="medals"><span class="tab-inner">🏅 ORDEN <span id="medals-count">0/10</span></span></button>
             </div>
 
             <!-- Scrollable Tab Content Area -->
             <div class="menu-body">
-              <!-- TAB 1: FLOTTE (Hero Preview + 6-Ship Selector) -->
+              <!-- TAB 1: FLOTTE (Holographic Blueprint Spotlight + 3x2 Ship Grid) -->
               <section id="tab-fleet" class="menu-tab-pane active">
                 <div class="fleet-spotlight">
                   <div class="spotlight-visual">
-                    <div class="spotlight-glow"></div>
+                    <!-- Crisp SVG Holographic Blueprint Radar Reticle -->
+                    <svg class="blueprint-reticle" viewBox="0 0 160 160" aria-hidden="true">
+                      <defs>
+                        <radialGradient id="retGlow" cx="50%" cy="50%" r="50%">
+                          <stop offset="0%" stop-color="#4be4ff" stop-opacity="0.34" />
+                          <stop offset="68%" stop-color="#2296d8" stop-opacity="0.10" />
+                          <stop offset="100%" stop-color="#4be4ff" stop-opacity="0" />
+                        </radialGradient>
+                      </defs>
+                      <circle cx="80" cy="80" r="74" fill="url(#retGlow)" />
+                      <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(96,226,255,0.45)" stroke-width="1" />
+                      <circle cx="80" cy="80" r="60" fill="none" stroke="rgba(96,226,255,0.75)" stroke-width="1.6" stroke-dasharray="14 6 4 6" />
+                      <circle cx="80" cy="80" r="46" fill="none" stroke="rgba(96,226,255,0.34)" stroke-width="1" stroke-dasharray="3 4" />
+                      <circle cx="80" cy="80" r="30" fill="none" stroke="rgba(96,226,255,0.22)" stroke-width="0.9" />
+                      <line x1="80" y1="6" x2="80" y2="24" stroke="rgba(120,242,255,0.7)" stroke-width="1.2" />
+                      <line x1="80" y1="136" x2="80" y2="154" stroke="rgba(120,242,255,0.7)" stroke-width="1.2" />
+                      <line x1="6" y1="80" x2="24" y2="80" stroke="rgba(120,242,255,0.7)" stroke-width="1.2" />
+                      <line x1="136" y1="80" x2="154" y2="80" stroke="rgba(120,242,255,0.7)" stroke-width="1.2" />
+                      <path d="M16 26 L16 16 L26 16 M134 16 L144 16 L144 26 M16 134 L16 144 L26 144 M134 144 L144 144 L144 134" fill="none" stroke="rgba(110,236,255,0.65)" stroke-width="1.4" />
+                    </svg>
                     <img id="spotlight-img" src="assets/ships/player_vanguard_cruiser.png" alt="Raumschiff" />
                   </div>
                   <div class="spotlight-info">
                     <div class="spotlight-head">
-                      <h3 id="spotlight-name">Vanguard-Klasse</h3>
+                      <div class="spotlight-title-wrap">
+                        <h3 id="spotlight-name">Vanguard-Klasse</h3>
+                        <span id="spotlight-badge" class="spotlight-gold-badge">★ STERNENFLOTTE ★</span>
+                      </div>
                       <span id="spotlight-lives" class="lives-pill">3 SCHIFFE</span>
                     </div>
                     <div id="spotlight-role" class="spotlight-role">Forschungskreuzer</div>
                     <div class="spotlight-stats">
-                      <div class="spot-stat"><span>TEMPO</span><div class="spot-bar"><div id="spot-speed" class="spot-fill"></div></div></div>
-                      <div class="spot-stat"><span>FEUER</span><div class="spot-bar"><div id="spot-fire" class="spot-fill"></div></div></div>
-                      <div class="spot-stat"><span>SCHILD</span><div class="spot-bar"><div id="spot-shield" class="spot-fill"></div></div></div>
+                      <div class="spot-stat">
+                        <span>TEMPO</span>
+                        <div id="spot-speed" class="seg-bar"></div>
+                        <strong id="spot-speed-val" class="spot-pct">78%</strong>
+                      </div>
+                      <div class="spot-stat">
+                        <span>FEUER</span>
+                        <div id="spot-fire" class="seg-bar"></div>
+                        <strong id="spot-fire-val" class="spot-pct">80%</strong>
+                      </div>
+                      <div class="spot-stat">
+                        <span>SCHILD</span>
+                        <div id="spot-shield" class="seg-bar"></div>
+                        <strong id="spot-shield-val" class="spot-pct">86%</strong>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -316,7 +348,7 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=4.3"></script>
+  <script type="module" src="src/main.js?v=4.4"></script>
 </body>
 
 </html>
