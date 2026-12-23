@@ -5,7 +5,7 @@ import {
   PLAYER_SHIPS,
   ENEMY_TYPES,
   getBossForSector,
-} from './config.js?v=3.5';
+} from './config.js?v=4.0';
 
 export class Player {
   constructor(shipId = 'vanguard') {
@@ -31,6 +31,15 @@ export class Player {
     // Photon Torpedo Salvo charge (0..100)
     this.torpedoCharge = 45;
 
+    // Hangar upgrade modifiers (persist across sectors within a run!)
+    this.damageBonusMult = 1.0;
+    this.shieldCooldownMult = 1.0;
+    this.shieldDurationBonus = 0;
+    this.torpedoGainMult = 1.0;
+
+    // Wingman Starfleet Escort Shuttles
+    this.wingmen = []; // [{ side: -1|1, x, y, timer, maxTimer, alive }]
+
     // Respawn / invulnerability
     this.invulnTimer = 2.0;
     this.alive = true;
@@ -44,23 +53,32 @@ export class Player {
   }
 
   get shieldChargeRatio() {
+    const dur = this.cfg.shieldDuration + this.shieldDurationBonus;
+    const cd = Math.max(2.2, this.cfg.shieldCooldown * this.shieldCooldownMult);
     if (this.shieldActive) {
-      return Math.max(0, this.shieldTimer / this.cfg.shieldDuration);
+      return Math.max(0, this.shieldTimer / dur);
     }
     if (this.shieldCooldownTimer <= 0) return 1;
-    return Math.max(0, 1 - this.shieldCooldownTimer / this.cfg.shieldCooldown);
+    return Math.max(0, 1 - this.shieldCooldownTimer / cd);
   }
 
   activateShield() {
     if (!this.canUseShield) return false;
     this.shieldActive = true;
-    this.shieldTimer = this.cfg.shieldDuration;
-    this.shieldCooldownTimer = this.cfg.shieldCooldown;
+    this.shieldTimer = this.cfg.shieldDuration + this.shieldDurationBonus;
+    this.shieldCooldownTimer = Math.max(2.2, this.cfg.shieldCooldown * this.shieldCooldownMult);
     return true;
   }
 
   addTorpedoCharge(amount) {
-    this.torpedoCharge = Math.min(100, this.torpedoCharge + amount);
+    this.torpedoCharge = Math.min(100, this.torpedoCharge + amount * this.torpedoGainMult);
+  }
+
+  activateWingmen(duration = 20) {
+    this.wingmen = [
+      { side: -1, x: this.x - 62, y: this.y + 38, timer: duration, maxTimer: duration, alive: true },
+      { side: 1, x: this.x + 62, y: this.y + 38, timer: duration, maxTimer: duration, alive: true },
+    ];
   }
 
   update(dt, input, options = {}) {
@@ -136,12 +154,29 @@ export class Player {
     } else {
       this.y = Math.max(PLAYFIELD_BOTTOM - 260, Math.min(PLAYFIELD_BOTTOM - 64, this.y));
     }
+
+    // Update Wingman Escort Shuttles smoothly flanking the player ship
+    if (this.wingmen.length > 0) {
+      for (const w of this.wingmen) {
+        if (!w.alive) continue;
+        w.timer -= dt;
+        if (w.timer <= 0) {
+          w.alive = false;
+          continue;
+        }
+        const tx = Math.max(24, Math.min(GAME_WIDTH - 24, this.x + w.side * 60));
+        const ty = this.y + 18;
+        w.x += (tx - w.x) * Math.min(1, dt * 11);
+        w.y += (ty - w.y) * Math.min(1, dt * 11);
+      }
+      this.wingmen = this.wingmen.filter((w) => w.alive);
+    }
   }
 
   createPhaserShots() {
     this.muzzleFlash = 1.0;
     const shots = [];
-    const dmg = this.cfg.damageMult || 1;
+    const dmg = (this.cfg.damageMult || 1) * this.damageBonusMult;
     const col = this.cfg.phaserColor;
     const speed = -880;
     const noseY = this.y - this.height * 0.44;
@@ -166,6 +201,12 @@ export class Player {
       shots.push(new Projectile(this.x - 28, noseY + 14, -155, speed * 0.96, dmg, col, 'player_phaser'));
       shots.push(new Projectile(this.x + 28, noseY + 14, 155, speed * 0.96, dmg, col, 'player_phaser'));
     }
+    // Synchronized Wingman Escort Shuttle mini-phasers!
+    for (const w of this.wingmen) {
+      if (w.alive) {
+        shots.push(new Projectile(w.x, w.y - 18, 0, speed * 1.04, dmg * 0.62, '#d29bff', 'player_phaser'));
+      }
+    }
     return shots;
   }
 
@@ -184,7 +225,7 @@ export class Player {
           this.y - this.height * 0.3,
           vx,
           vy,
-          5.5 * (this.cfg.damageMult || 1),
+          5.5 * (this.cfg.damageMult || 1) * this.damageBonusMult,
           '#ff9b3d',
           'player_torpedo'
         )
@@ -195,14 +236,23 @@ export class Player {
 }
 
 export class Enemy {
-  constructor(typeId, homeX, homeY, sector = 1, hpMult = 1) {
+  constructor(typeId, homeX, homeY, sector = 1, hpMult = 1, options = {}) {
     const cfg = ENEMY_TYPES[typeId] || ENEMY_TYPES.emerald_raptor;
     this.cfg = cfg;
     this.typeId = cfg.id;
     this.homeX = homeX;
     this.homeY = homeY;
-    this.x = homeX;
-    this.y = -90 - Math.random() * 140;
+    this.entryPattern = options.entryPattern || 'drop';
+    this.pincerT = 0;
+    this.pincerDelay = options.entryDelay || 0;
+    this.pincerSide = homeX < GAME_WIDTH * 0.5 ? -1 : 1;
+    if (this.entryPattern === 'pincer') {
+      this.x = this.pincerSide < 0 ? -75 : GAME_WIDTH + 75;
+      this.y = 85 + (homeY - 130) * 0.45;
+    } else {
+      this.x = homeX;
+      this.y = -90 - Math.random() * 140;
+    }
     this.width = cfg.width;
     this.height = cfg.height;
 
@@ -289,18 +339,43 @@ export class Enemy {
     const slotY = this.homeY + formOffsetY + Math.sin(this.phase) * 7;
 
     if (this.state === 'entering') {
-      const dx = slotX - this.x;
-      const dy = slotY - this.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 10) {
-        this.x = slotX;
-        this.y = slotY;
-        this.state = 'formation';
-        this.angle = 0;
+      if (this.entryPattern === 'pincer') {
+        if (this.pincerDelay > 0) {
+          this.pincerDelay -= dt;
+          return;
+        }
+        this.pincerT = Math.min(1, this.pincerT + dt * 0.72);
+        const t = this.pincerT;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const startX = this.pincerSide < 0 ? -75 : GAME_WIDTH + 75;
+        const startY = 85 + (this.homeY - 130) * 0.45;
+        const swoopX = Math.sin(t * Math.PI) * -this.pincerSide * 135;
+        const swoopY = Math.sin(t * Math.PI) * 165;
+        const nx = startX + (slotX - startX) * ease + swoopX * (1 - t * 0.5);
+        const ny = startY + (slotY - startY) * ease + swoopY;
+        this.angle = Math.max(-0.55, Math.min(0.55, (nx - this.x) * 0.04));
+        this.x = nx;
+        this.y = ny;
+        if (this.pincerT >= 1) {
+          this.x = slotX;
+          this.y = slotY;
+          this.state = 'formation';
+          this.angle = 0;
+        }
       } else {
-        const step = Math.min(dist, this.enterSpeed * dt);
-        this.x += (dx / dist) * step;
-        this.y += (dy / dist) * step;
+        const dx = slotX - this.x;
+        const dy = slotY - this.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 10) {
+          this.x = slotX;
+          this.y = slotY;
+          this.state = 'formation';
+          this.angle = 0;
+        } else {
+          const step = Math.min(dist, this.enterSpeed * dt);
+          this.x += (dx / dist) * step;
+          this.y += (dy / dist) * step;
+        }
       }
     } else if (this.state === 'formation') {
       this.x += (slotX - this.x) * Math.min(1, dt * 8);
@@ -525,6 +600,17 @@ export class BossMothership {
     this.alive = true;
     this.dying = false;
     this.deathTimer = 0;
+
+    // Boss Superlaser Beam (unlocks from Sector 7+ / Round 3+ or Boss-Rush!)
+    this.hasSuperlaser = sector >= 7;
+    this.superlaser = {
+      state: 'idle', // idle | charging | firing
+      timer: 7.2,
+      chargeDur: 1.85,
+      fireDur: 1.25,
+      width: 56,
+      hitPlayer: false,
+    };
   }
 
   get shieldsRemaining() {
@@ -556,7 +642,7 @@ export class BossMothership {
     return { x: wx, y: wy, w: seg.w, h: seg.h };
   }
 
-  update(dt, playerX, spawnShot, spawnSnakeShip, spawnExplosion, onEntranceComplete) {
+  update(dt, playerX, spawnShot, spawnSnakeShip, spawnExplosion, onEntranceComplete, superlaserCb = null) {
     this.time += dt;
     if (this.coreHitFlash > 0) this.coreHitFlash = Math.max(0, this.coreHitFlash - dt * 5);
 
@@ -585,10 +671,35 @@ export class BossMothership {
 
     this.battleTime += dt;
 
-    // Horizontal patrol + subtle classic Phoenix downward pressure
+    // Horizontal patrol + subtle classic Phoenix downward pressure (slows down while firing Superlaser!)
     const swaySpeed = 0.48 + (this.sector - 1) * 0.08;
-    this.x = GAME_WIDTH / 2 + Math.sin(this.battleTime * swaySpeed) * 135;
+    const targetPatrolX = GAME_WIDTH / 2 + Math.sin(this.battleTime * swaySpeed) * 135;
+    if (this.superlaser.state === 'firing') {
+      this.x += (targetPatrolX - this.x) * Math.min(1, dt * 0.6);
+    } else {
+      this.x = targetPatrolX;
+    }
     this.y = Math.min(335, this.targetY + this.battleTime * 0.8);
+
+    // Boss Superlaser State Machine (active in Phase 2 & 3 on Round 3+ / Boss-Rush!)
+    if (this.hasSuperlaser && this.phase >= 2) {
+      const sl = this.superlaser;
+      sl.timer -= dt;
+      if (sl.state === 'idle' && sl.timer <= 0) {
+        sl.state = 'charging';
+        sl.timer = sl.chargeDur;
+        sl.hitPlayer = false;
+        if (superlaserCb && superlaserCb.onCharge) superlaserCb.onCharge();
+      } else if (sl.state === 'charging' && sl.timer <= 0) {
+        sl.state = 'firing';
+        sl.timer = sl.fireDur;
+        if (superlaserCb && superlaserCb.onFire) superlaserCb.onFire();
+      } else if (sl.state === 'firing' && sl.timer <= 0) {
+        sl.state = 'idle';
+        sl.timer = Math.max(5.5, 8.2 - this.sector * 0.2);
+        if (!sl.hitPlayer && superlaserCb && superlaserCb.onSurvived) superlaserCb.onSurvived();
+      }
+    }
 
     // Animate conveyor shield belt
     for (const seg of this.beltSegments) {
@@ -763,6 +874,84 @@ export class PowerUp {
     this.phase += dt * 4.5;
     this.y += this.vy * dt;
     if (this.y > GAME_HEIGHT + 30) this.alive = false;
+  }
+}
+
+// Golden Alien Treasure Supply Freighter zooming across top of sector!
+export class TreasureConvoy {
+  constructor(sector = 1) {
+    this.dir = Math.random() < 0.5 ? 1 : -1;
+    this.x = this.dir > 0 ? -70 : GAME_WIDTH + 70;
+    this.y = 94;
+    this.vx = this.dir * (162 + Math.min(48, sector * 5));
+    this.width = 96;
+    this.height = 46;
+    this.maxHp = 10 + Math.min(12, Math.floor(sector * 1.4));
+    this.hp = this.maxHp;
+    this.hitFlash = 0;
+    this.phase = 0;
+    this.alive = true;
+    this.escaped = false;
+    this.score = 1500;
+  }
+
+  takeDamage(amount) {
+    this.hitFlash = 1;
+    this.hp -= amount;
+    if (this.hp <= 0) {
+      this.alive = false;
+      return 'killed';
+    }
+    return 'hit';
+  }
+
+  update(dt) {
+    this.phase += dt * 6;
+    if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt * 6);
+    this.x += this.vx * dt;
+    this.y = 94 + Math.sin(this.phase * 0.6) * 7;
+    if ((this.dir > 0 && this.x > GAME_WIDTH + 90) || (this.dir < 0 && this.x < -90)) {
+      this.alive = false;
+      this.escaped = true;
+    }
+  }
+}
+
+// Shootable 3D Voronoi-Faceted Asteroid for Asteroid-Belt Combat Waves!
+export class CombatAsteroid {
+  constructor(sector = 1) {
+    this.radius = 28 + Math.random() * 18;
+    this.x = 70 + Math.random() * (GAME_WIDTH - 140);
+    this.y = -this.radius - 30;
+    this.vx = (Math.random() - 0.5) * 95;
+    this.vy = 165 + Math.random() * 105 + Math.min(60, sector * 5);
+    this.rot = Math.random() * Math.PI * 2;
+    this.vRot = (Math.random() - 0.5) * 2.6;
+    this.spriteIdx = Math.floor(Math.random() * 8);
+    this.maxHp = Math.max(3, Math.round(this.radius * 0.13 + sector * 0.25));
+    this.hp = this.maxHp;
+    this.hitFlash = 0;
+    this.alive = true;
+  }
+
+  takeDamage(amount) {
+    this.hitFlash = 1;
+    this.hp -= amount;
+    if (this.hp <= 0) {
+      this.alive = false;
+      return 'killed';
+    }
+    return 'hit';
+  }
+
+  update(dt) {
+    if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt * 6);
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.rot += this.vRot * dt;
+    if (this.x < this.radius && this.vx < 0) this.vx = -this.vx;
+    if (this.x > GAME_WIDTH - this.radius && this.vx > 0) this.vx = -this.vx;
+    if (this.y - this.radius > GAME_HEIGHT + 40) this.alive = false;
   }
 }
 

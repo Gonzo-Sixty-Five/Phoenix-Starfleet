@@ -713,6 +713,170 @@ body {
   box-shadow: 0 0 12px rgba(155, 100, 255, 0.35);
 }
 
+.sector-pill.bossrush-pill {
+  border-color: rgba(255, 94, 108, 0.5);
+  color: #ff8e98;
+}
+
+.sector-pill.bossrush-pill.selected {
+  background: rgba(255, 74, 92, 0.24);
+  border-color: #ff5e6c;
+  color: #ffd0d5;
+  box-shadow: 0 0 12px rgba(255, 94, 108, 0.38);
+}
+
+.title-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.medals-cta {
+  padding: 12px 18px;
+  font-size: 13px;
+  border-color: rgba(255, 216, 107, 0.45);
+  color: #ffd86b;
+}
+
+.hangar-panel,
+.medals-panel {
+  max-width: 680px;
+}
+
+.hangar-subtitle {
+  margin: 4px 0 10px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.credits-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 16px;
+  margin-bottom: 12px;
+  border-radius: 99px;
+  background: rgba(255, 198, 72, 0.14);
+  border: 1px solid rgba(255, 216, 107, 0.5);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #ffe8a3;
+}
+
+.credits-banner strong {
+  font-size: 15px;
+  color: #ffd86b;
+}
+
+.hangar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.hangar-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(11, 22, 42, 0.85);
+  border: 1.5px solid rgba(90, 160, 225, 0.28);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+
+.hangar-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--cyan);
+}
+
+.hangar-card:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.hangar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.hangar-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.hangar-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ffd86b;
+}
+
+.medals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 12px 0 14px;
+  text-align: left;
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+.medal-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(10, 20, 38, 0.72);
+  border: 1px solid rgba(120, 170, 225, 0.2);
+  opacity: 0.5;
+}
+
+.medal-card.unlocked {
+  opacity: 1;
+  border-color: rgba(255, 216, 107, 0.65);
+  background: linear-gradient(135deg, rgba(42, 34, 14, 0.78), rgba(14, 24, 48, 0.9));
+  box-shadow: 0 0 14px rgba(255, 216, 107, 0.18);
+}
+
+.medal-icon {
+  font-size: 20px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.medal-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.medal-desc {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
 .controls-legend {
   display: flex;
   flex-wrap: wrap;

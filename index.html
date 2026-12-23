@@ -11,8 +11,8 @@
   <meta name="theme-color" content="#02040b" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-  <title>PHOENIX: STARFLEET HD v3.5</title>
-  <link rel="stylesheet" href="style.css?v=3.5" />
+  <title>PHOENIX: STARFLEET HD v4.0</title>
+  <link rel="stylesheet" href="style.css?v=4.0" />
 </head>
 
 <body>
@@ -108,7 +108,7 @@
         <!-- Title & Ship Selection Overlay -->
         <div id="overlay-title" class="overlay">
           <div class="title-panel">
-            <div class="title-eyebrow">STARFLEET HD EDITION // v3.5</div>
+            <div class="title-eyebrow">STARFLEET HD EDITION // v4.0</div>
             <button id="audio-hint" type="button" class="audio-hint hidden">♪ TIPPEN FÜR STARTMUSIK</button>
             <h1 class="game-title">PHOENIX <span>STARFLEET</span></h1>
             <p class="game-subtitle">
@@ -136,7 +136,35 @@
               <div><kbd>GAMEPAD</kbd> Bluetooth-Controller bereit</div>
             </div>
 
-            <button id="btn-start" class="primary-cta">MISSION STARTEN</button>
+            <div class="title-cta-row">
+              <button id="btn-start" class="primary-cta">MISSION STARTEN</button>
+              <button id="btn-medals" type="button" class="secondary-cta medals-cta">🏅 ORDEN <span id="medals-count">0/10</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sternenflotten-Trockendock / Hangar Upgrade Overlay (after Slipstream!) -->
+        <div id="overlay-hangar" class="overlay hidden">
+          <div class="modal-panel hangar-panel">
+            <div class="title-eyebrow">SLIPSTREAM GESCHAFFT // TROCKENDOCK</div>
+            <h2>STERNENFLOTTEN-HANGAR</h2>
+            <p class="hangar-subtitle">Investiere deine gesammelten Slipstream-Credits in Upgrades für den nächsten Sektor.</p>
+            <div class="credits-banner">
+              <span>VERFÜGBARE CREDITS</span>
+              <strong id="hangar-credits">0 CR</strong>
+            </div>
+            <div id="hangar-grid" class="hangar-grid"></div>
+            <button id="btn-hangar-continue" class="primary-cta">WEITER ZU SEKTOR 4</button>
+          </div>
+        </div>
+
+        <!-- Medaillen-Spind Overlay -->
+        <div id="overlay-medals" class="overlay hidden">
+          <div class="modal-panel medals-panel">
+            <div class="title-eyebrow">STERNENFLOTTEN-AUSZEICHNUNGEN</div>
+            <h2>MEDAILLEN-SPIND</h2>
+            <div id="medals-grid" class="medals-grid"></div>
+            <button id="btn-medals-close" class="secondary-cta">ZURÜCK</button>
           </div>
         </div>
 
@@ -156,8 +184,8 @@
         <!-- Game Over Overlay -->
         <div id="overlay-gameover" class="overlay hidden">
           <div class="modal-panel">
-            <div class="title-eyebrow danger">SCHIFF VERLOREN</div>
-            <h2 class="danger-text">GAME OVER</h2>
+            <div class="title-eyebrow danger" id="go-eyebrow">SCHIFF VERLOREN</div>
+            <h2 class="danger-text" id="go-title">GAME OVER</h2>
             <div class="summary-stats">
               <div class="stat-box">
                 <span class="stat-label">ENDPUNKTZAHL</span>
@@ -171,6 +199,10 @@
                 <span class="stat-label">ABSCHÜSSE</span>
                 <span id="go-kills" class="stat-num">0</span>
               </div>
+              <div class="stat-box">
+                <span class="stat-label">MAX KOMBO</span>
+                <span id="go-combo" class="stat-num">×1</span>
+              </div>
             </div>
             <div id="go-newhigh" class="newhigh-banner hidden">NEUER HIGHSCORE!</div>
             <div class="modal-actions">
@@ -183,7 +215,7 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=3.5"></script>
+  <script type="module" src="src/main.js?v=4.0"></script>
 </body>
 
 </html>

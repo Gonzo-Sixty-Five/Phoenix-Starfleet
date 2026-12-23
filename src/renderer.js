@@ -1,5 +1,6 @@
-import { GAME_WIDTH, GAME_HEIGHT } from './config.js?v=3.5';
-import { assets } from './assets.js?v=3.5';
+import { GAME_WIDTH, GAME_HEIGHT } from './config.js?v=4.0';
+import { assets } from './assets.js?v=4.0';
+import { getAsteroidBank } from './wormhole.js?v=4.0';
 
 export class Renderer {
   constructor(canvas) {
@@ -44,9 +45,20 @@ export class Renderer {
     // 2. Boss Mothership (or 4.2s cinematic multi-explosion breakup!)
     if (state.boss && state.boss.alive && !state.boss.dying) {
       this._drawBoss(ctx, state.boss, state.time);
+      if (state.boss.hasSuperlaser && state.boss.superlaser.state !== 'idle') {
+        this._drawBossSuperlaser(ctx, state.boss, state.time);
+      }
     }
     if (state.bossDestruction && state.bossDestruction.alive) {
       this._drawBossDestruction(ctx, state.bossDestruction);
+    }
+
+    // 2b. Combat Asteroids (for Asteroid-Belt waves) & Golden Treasure Convoy!
+    if (state.combatAsteroids && state.combatAsteroids.length > 0) {
+      this._drawCombatAsteroids(ctx, state.combatAsteroids);
+    }
+    if (state.treasureConvoy && state.treasureConvoy.alive) {
+      this._drawTreasureConvoy(ctx, state.treasureConvoy, state.time);
     }
 
     // 3. Enemies
@@ -64,9 +76,12 @@ export class Renderer {
       if (proj.alive) this._drawProjectile(ctx, proj);
     }
 
-    // 6. Player ship (or slow cinematic destruction FX!)
+    // 6. Player ship + Wingman Shuttles (or slow cinematic destruction FX!)
     if (state.player && state.player.alive) {
       this._drawPlayer(ctx, state.player, state.time, Boolean(state.wormhole));
+      if (state.player.wingmen && state.player.wingmen.length > 0 && !state.wormhole) {
+        this._drawWingmen(ctx, state.player.wingmen, state.time);
+      }
     }
     if (state.playerDestruction && state.playerDestruction.alive) {
       this._drawPlayerDestruction(ctx, state.playerDestruction);
@@ -88,9 +103,15 @@ export class Renderer {
       this._drawFloatingText(ctx, ft);
     }
 
-    // 9. Wave banner
+    // 9. Wave banner, Combo Multiplier Badge & Medal Toast
+    if (state.combo && state.combo.mult > 1 && state.combo.timer > 0) {
+      this._drawComboBadge(ctx, state.combo, state.time);
+    }
     if (state.banner && state.banner.timer > 0) {
       this._drawBanner(ctx, state.banner);
+    }
+    if (state.medalToast && state.medalToast.timer > 0) {
+      this._drawMedalToast(ctx, state.medalToast);
     }
 
     // 10. Vignette
@@ -1046,6 +1067,274 @@ export class Renderer {
     ctx.fillStyle = '#9ec4e8';
     ctx.font = '600 14px "Avenir Next", system-ui, sans-serif';
     ctx.fillText(banner.subtitle, GAME_WIDTH / 2, cy + 36);
+    ctx.restore();
+  }
+
+  _drawWingmen(ctx, wingmen, time) {
+    for (const w of wingmen) {
+      if (!w.alive) continue;
+      const blink = w.timer < 3.0 ? (Math.floor(time * 14) % 2 === 0 ? 0.45 : 1) : 1;
+      ctx.save();
+      ctx.translate(w.x, w.y);
+      ctx.globalAlpha = blink;
+
+      // Twin mini-nacelle ion flames
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const fl = 14 + Math.sin(time * 40 + w.side) * 4;
+      for (const tx of [-7, 7]) {
+        const g = ctx.createLinearGradient(tx, 10, tx, 10 + fl);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.45, '#c47bff');
+        g.addColorStop(1, 'rgba(75, 228, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(tx - 3, 10);
+        ctx.lineTo(tx + 3, 10);
+        ctx.lineTo(tx, 10 + fl);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Sleek Starfleet Type-11 Escort Shuttle silhouette
+      ctx.shadowColor = 'rgba(196, 123, 255, 0.7)';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = '#c8dff4';
+      ctx.strokeStyle = '#62eaff';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -16);
+      ctx.lineTo(13, 6);
+      ctx.lineTo(9, 13);
+      ctx.lineTo(-9, 13);
+      ctx.lineTo(-13, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing bridge canopy & crimson nacelles
+      ctx.fillStyle = '#4be4ff';
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 4, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ff5470';
+      ctx.fillRect(-11, 2, 3, 9);
+      ctx.fillRect(8, 2, 3, 9);
+      ctx.restore();
+    }
+  }
+
+  _drawTreasureConvoy(ctx, convoy, time) {
+    ctx.save();
+    ctx.translate(convoy.x, convoy.y);
+
+    // Golden-cyan quantum aura
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const aura = ctx.createRadialGradient(0, 0, 10, 0, 0, 64);
+    aura.addColorStop(0, 'rgba(255, 232, 130, 0.42)');
+    aura.addColorStop(0.55, 'rgba(75, 228, 255, 0.18)');
+    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, 64, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rear engine flare
+    const ex = -convoy.dir * 46;
+    const eg = ctx.createRadialGradient(ex, 0, 2, ex, 0, 26);
+    eg.addColorStop(0, '#ffffff');
+    eg.addColorStop(0.45, '#4be4ff');
+    eg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = eg;
+    ctx.beginPath();
+    ctx.arc(ex, 0, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Armored Golden Supply Freighter Hull
+    ctx.scale(convoy.dir, 1);
+    ctx.fillStyle = convoy.hitFlash > 0.2 ? '#ffffff' : '#d89b38';
+    ctx.strokeStyle = '#fff1a8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(46, 0);
+    ctx.lineTo(24, -18);
+    ctx.lineTo(-34, -18);
+    ctx.lineTo(-46, -8);
+    ctx.lineTo(-46, 8);
+    ctx.lineTo(-34, 18);
+    ctx.lineTo(24, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing cargo pods
+    for (const px of [-20, -2, 16]) {
+      ctx.fillStyle = Math.sin(time * 12 + px) > 0 ? '#5ceeff' : '#ffe680';
+      ctx.fillRect(px - 6, -9, 12, 18);
+    }
+    ctx.restore();
+
+    // Compact health bar above convoy
+    const bw = 64;
+    const ratio = Math.max(0, convoy.hp / convoy.maxHp);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+    ctx.fillRect(convoy.x - bw / 2, convoy.y - 31, bw, 5);
+    ctx.fillStyle = '#ffd86b';
+    ctx.fillRect(convoy.x - bw / 2, convoy.y - 31, bw * ratio, 5);
+  }
+
+  _drawCombatAsteroids(ctx, asteroids) {
+    const bank = getAsteroidBank();
+    for (const a of asteroids) {
+      if (!a.alive) continue;
+      const spr = bank ? bank.large[a.spriteIdx % bank.large.length] : null;
+      ctx.save();
+      ctx.translate(a.x, a.y);
+      ctx.rotate(a.rot);
+      if (a.hitFlash > 0.2) {
+        ctx.filter = 'brightness(2.2)';
+      }
+      if (spr) {
+        const r = a.radius * 1.18;
+        ctx.drawImage(spr.canvas, -r, -r, r * 2, r * 2);
+      } else {
+        ctx.fillStyle = '#888';
+        ctx.beginPath();
+        ctx.arc(0, 0, a.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.filter = 'none';
+      ctx.restore();
+    }
+  }
+
+  _drawBossSuperlaser(ctx, boss, time) {
+    const sl = boss.superlaser;
+    const sx = boss.x;
+    const sy = boss.y + 68;
+    const beamCol = boss.cfg.coreGlow || '#52ff8a';
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    if (sl.state === 'charging') {
+      const prog = Math.min(1, 1 - sl.timer / sl.chargeDur);
+      const pulse = 0.55 + 0.45 * Math.sin(time * 34);
+
+      // Clear vertical telegraph corridor so player can cleanly dodge!
+      const corW = sl.width * (0.55 + prog * 0.45);
+      ctx.fillStyle = `rgba(255, 70, 95, ${(0.08 + prog * 0.16) * pulse})`;
+      ctx.fillRect(sx - corW / 2, sy, corW, GAME_HEIGHT - sy);
+
+      ctx.strokeStyle = `rgba(255, 110, 120, ${0.55 + prog * 0.45})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([14, 10]);
+      ctx.beginPath();
+      ctx.moveTo(sx - sl.width / 2, sy);
+      ctx.lineTo(sx - sl.width / 2, GAME_HEIGHT);
+      ctx.moveTo(sx + sl.width / 2, sy);
+      ctx.lineTo(sx + sl.width / 2, GAME_HEIGHT);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Gathering superlaser charge orb at boss emitter
+      const orbR = 16 + prog * 44;
+      const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, orbR);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.42, beamCol);
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(sx, sy, orbR, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (sl.state === 'firing') {
+      const fade = Math.min(1, sl.timer * 4.5);
+      const jitter = 0.92 + 0.16 * Math.sin(time * 62);
+      const w = sl.width * jitter;
+
+      // Outer plasma glow column
+      const bg = ctx.createLinearGradient(sx - w * 1.1, 0, sx + w * 1.1, 0);
+      bg.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      bg.addColorStop(0.25, beamCol);
+      bg.addColorStop(0.5, '#ffffff');
+      bg.addColorStop(0.75, beamCol);
+      bg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.globalAlpha = fade * 0.95;
+      ctx.fillStyle = bg;
+      ctx.fillRect(sx - w * 1.1, sy, w * 2.2, GAME_HEIGHT - sy);
+
+      // Blazing white inner core
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(sx - w * 0.28, sy, w * 0.56, GAME_HEIGHT - sy);
+
+      // Emitter flare
+      const fg = ctx.createRadialGradient(sx, sy, 6, sx, sy, 74);
+      fg.addColorStop(0, '#ffffff');
+      fg.addColorStop(0.5, beamCol);
+      fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 74, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawComboBadge(ctx, combo, time) {
+    const x = GAME_WIDTH - 92;
+    const y = 96;
+    const pulse = 1 + 0.06 * Math.sin(time * 16);
+    const ratio = Math.max(0, Math.min(1, combo.timer / combo.maxTimer));
+    const col = combo.mult >= 5 ? '#ff5e8a' : combo.mult >= 4 ? '#ffae42' : combo.mult >= 3 ? '#ffd86b' : '#4be4ff';
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(pulse, pulse);
+    ctx.fillStyle = 'rgba(6, 14, 30, 0.84)';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    this._roundRect(ctx, -64, -22, 128, 44, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = col;
+    ctx.font = '900 18px "SF Mono", ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`×${combo.mult} KOMBO`, 0, -2);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect(-50, 9, 100, 5);
+    ctx.fillStyle = col;
+    ctx.fillRect(-50, 9, 100 * ratio, 5);
+    ctx.restore();
+  }
+
+  _drawMedalToast(ctx, toast) {
+    const alpha = Math.min(1, toast.timer * 2.2, (toast.duration - toast.timer) * 4);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    const w = 370;
+    const h = 62;
+    const x = (GAME_WIDTH - w) / 2;
+    const y = 122;
+
+    ctx.fillStyle = 'rgba(18, 22, 42, 0.94)';
+    ctx.strokeStyle = '#ffd86b';
+    ctx.lineWidth = 2;
+    this._roundRect(ctx, x, y, w, h, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffd86b';
+    ctx.font = '800 11px "SF Mono", ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('🏅 ORDEN FREIGESCHALTET', GAME_WIDTH / 2, y + 20);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 16px "Avenir Next", system-ui, sans-serif';
+    ctx.fillText(`${toast.medal.icon}  ${toast.medal.title}`, GAME_WIDTH / 2, y + 44);
     ctx.restore();
   }
 

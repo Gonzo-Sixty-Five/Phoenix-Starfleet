@@ -1,4 +1,4 @@
-import { GAME_WIDTH, GAME_HEIGHT, PLAYFIELD_BOTTOM } from './config.js?v=3.5';
+import { GAME_WIDTH, GAME_HEIGHT, PLAYFIELD_BOTTOM } from './config.js?v=4.0';
 
 // ============================================================================
 // TOP-DOWN HD QUANTUM SLIPSTREAM / WARP CONDUIT INTERMISSION LEVEL (v3.5)
@@ -318,7 +318,7 @@ function renderAsteroidSprite(size, seed, geoIdx) {
 
 // Module-level cached HD asteroid sprite atlas (8 unique 200px boulders + 4 small shards)
 let CACHED_ASTEROID_BANK = null;
-function getAsteroidBank() {
+export function getAsteroidBank() {
   if (CACHED_ASTEROID_BANK) return CACHED_ASTEROID_BANK;
   const large = [];
   for (let i = 0; i < 8; i++) {

@@ -2,7 +2,8 @@ export const GAME_WIDTH = 900;
 export const GAME_HEIGHT = 1040;
 export const PLAYFIELD_TOP = 64;
 export const PLAYFIELD_BOTTOM = 975;
-export const SECTORS_PER_ROUND = 3; // 3 Bosses per Große Runde -> Slipstream Wormhole Intermission!
+export const SECTORS_PER_ROUND = 3; // 3 Bosses per Große Runde -> Slipstream Wormhole + Hangar!
+export const TOTAL_CAMPAIGN_SECTORS = 12; // 4 Große Runden = 12 einzigartige Sektoren!
 
 export const PLAYER_SHIPS = {
   vanguard: {
@@ -474,8 +475,8 @@ const SECTOR_CAMPAIGNS = [
       shotSpeedMult: 0.88, diveSpeedMult: 0.88,
     },
     {
-      wave: 2, title: 'SKORPION-FORMATION', subtitle: 'Solaris Gunships & Ochre Scorpions nehmen Kurs auf dich',
-      type: 'formation',
+      wave: 2, title: 'SKORPION-FORMATION', subtitle: 'Zangen-Einflug! Solaris Gunships & Ochre Scorpions flankieren dich',
+      type: 'formation', entryPattern: 'pincer',
       rows: [
         { type: 'solaris_gunship', count: 4, y: 146 },
         { type: 'ochre_scorpion', count: 4, y: 246 },
@@ -536,8 +537,8 @@ const SECTOR_CAMPAIGNS = [
       shotSpeedMult: 0.96, diveSpeedMult: 0.95,
     },
     {
-      wave: 3, title: 'VALKYRIE-FREGATTEN', subtitle: 'Imperial Frigates & getarnte Imperial Valkyries!',
-      type: 'formation',
+      wave: 3, title: 'ASTEROIDEN-HINTERHALT', subtitle: 'Asteroiden-Gefecht! Imperiale Fregatten lauern im Trümmergürtel!',
+      type: 'formation', asteroidBelt: true,
       rows: [
         { type: 'imperial_valkyrie', count: 3, y: 146 },
         { type: 'imperial_frigate', count: 4, y: 250 },
@@ -576,8 +577,8 @@ const SECTOR_CAMPAIGNS = [
       shotSpeedMult: 0.95, diveSpeedMult: 0.94,
     },
     {
-      wave: 2, title: 'ASSIMILATIONS-GESCHWADER', subtitle: 'Nexus Enforcers & Horizon Diskus-Schiffe',
-      type: 'formation',
+      wave: 2, title: 'ASSIMILATIONS-GESCHWADER', subtitle: 'Zangen-Einflug! Nexus Enforcers & Horizon Diskus-Schiffe',
+      type: 'formation', entryPattern: 'pincer',
       rows: [
         { type: 'nexus_enforcer', count: 4, y: 146 },
         { type: 'horizon_disc', count: 4, y: 248 },
@@ -638,8 +639,8 @@ const SECTOR_CAMPAIGNS = [
       shotSpeedMult: 1.02, diveSpeedMult: 1.0,
     },
     {
-      wave: 3, title: 'ABGRUND-KRAKEN', subtitle: 'Void Crescents & Void Krakens unter Blitz-Spannung!',
-      type: 'formation',
+      wave: 3, title: 'ABGRUND-TRÜMMERFELD', subtitle: 'Asteroiden-Gefecht! Void Krakens & Crescents im Gesteinssturm!',
+      type: 'formation', asteroidBelt: true,
       rows: [
         { type: 'void_kraken', count: 3, y: 148 },
         { type: 'void_crescent', count: 4, y: 256 },
@@ -678,8 +679,8 @@ const SECTOR_CAMPAIGNS = [
       shotSpeedMult: 0.98, diveSpeedMult: 0.98,
     },
     {
-      wave: 2, title: 'ABFANGBRIGADE', subtitle: 'Hegemony Interceptors & Strikers starten Schnellangriffe!',
-      type: 'formation',
+      wave: 2, title: 'ABFANGBRIGADE', subtitle: 'Zangen-Einflug! Hegemony Interceptors & Strikers flankieren!',
+      type: 'formation', entryPattern: 'pincer',
       rows: [
         { type: 'hegemony_striker', count: 4, y: 146 },
         { type: 'hegemony_interceptor', count: 5, y: 244 },
@@ -763,8 +764,268 @@ const SECTOR_CAMPAIGNS = [
       shotSpeedMult: 1.1, diveSpeedMult: 1.06,
     },
     {
-      wave: 5, title: 'OMEGA CITADEL', subtitle: '1. Schilde & Panzerung  ·  2. Bordkanonen  ·  3. Korpus & Kern!',
+      wave: 5, title: 'OMEGA CITADEL', subtitle: 'ACHTUNG: Superlaser-Strahl aktiv! Weiche dem Ladekorridor aus!',
       type: 'boss', maxEnemyShots: 14, globalShotCooldown: 0.3,
+    },
+  ],
+
+  // SEKTOR 8 (Runde 3, Boss 8: Phoenix Dreadnought MK-II + Superlaser)
+  [
+    {
+      wave: 1, title: 'SMARAGD-NEBEL', subtitle: 'Zangen-Einflug! Verdant Warbirds & Starhawk Raiders im Doppelangriff',
+      type: 'formation', entryPattern: 'pincer',
+      rows: [
+        { type: 'starhawk_raider', count: 5, y: 146 },
+        { type: 'verdant_warbird', count: 5, y: 244 },
+        { type: 'rust_predator', count: 5, y: 338 },
+      ],
+      maxDivers: 3, diveInterval: 2.1, firstDiveDelay: 1.7, maxEnemyShots: 8, globalShotCooldown: 0.54,
+      shotSpeedMult: 1.04, diveSpeedMult: 1.02,
+    },
+    {
+      wave: 2, title: 'PHÖNIX-TRÜMMERSTURM', subtitle: 'Asteroiden-Gefecht! Crimson Falcons & Iron Warhawks im Felsenhagel',
+      type: 'formation', asteroidBelt: true,
+      rows: [
+        { type: 'crimson_falcon', count: 4, y: 146 },
+        { type: 'iron_warhawk', count: 5, y: 248 },
+        { type: 'emerald_phoenix', count: 5, y: 344 },
+      ],
+      maxDivers: 3, diveInterval: 1.9, firstDiveDelay: 1.5, maxEnemyShots: 9, globalShotCooldown: 0.48,
+      shotSpeedMult: 1.06, diveSpeedMult: 1.04,
+    },
+    {
+      wave: 3, title: 'HORIZON-BELAGERUNG', subtitle: 'Horizon Diskus-Kreuzer & Bastion Festungen sperren den Sektor',
+      type: 'formation',
+      rows: [
+        { type: 'bastion_fortress', count: 3, y: 146 },
+        { type: 'horizon_disc', count: 4, y: 252 },
+        { type: 'crimson_falcon', count: 4, y: 350 },
+      ],
+      maxDivers: 3, diveInterval: 1.8, firstDiveDelay: 1.5, maxEnemyShots: 9, globalShotCooldown: 0.46,
+      shotSpeedMult: 1.08, diveSpeedMult: 1.05,
+    },
+    {
+      wave: 4, title: 'KRIEGSFLOTTE MK-II', subtitle: 'Zangen-Einflug! Elite-Garde vor dem Phoenix Dreadnought MK-II',
+      type: 'formation', entryPattern: 'pincer',
+      rows: [
+        { type: 'bastion_fortress', count: 3, y: 144 },
+        { type: 'imperial_archon', count: 3, y: 252 },
+        { type: 'horizon_disc', count: 4, y: 356 },
+      ],
+      maxDivers: 4, diveInterval: 1.7, firstDiveDelay: 1.4, maxEnemyShots: 10, globalShotCooldown: 0.42,
+      shotSpeedMult: 1.1, diveSpeedMult: 1.06,
+    },
+    {
+      wave: 5, title: 'PHOENIX DREADNOUGHT MK-II', subtitle: 'Superlaser-Upgrade aktiv! Erst Schilde, dann Kanonen, dann Kern!',
+      type: 'boss', maxEnemyShots: 14, globalShotCooldown: 0.29,
+    },
+  ],
+
+  // SEKTOR 9 (Runde 3, Boss 9: Solaris Overlord MK-II -> danach Slipstream #3!)
+  [
+    {
+      wave: 1, title: 'WÜSTENSTURM-ANOMALIE', subtitle: 'Asteroiden-Gefecht! Solaris Gunships & Mantis im Sand-Gürtel',
+      type: 'formation', asteroidBelt: true,
+      rows: [
+        { type: 'solaris_gunship', count: 4, y: 146 },
+        { type: 'solar_mantis', count: 5, y: 248 },
+        { type: 'ochre_scorpion', count: 5, y: 344 },
+      ],
+      maxDivers: 3, diveInterval: 2.0, firstDiveDelay: 1.6, maxEnemyShots: 8, globalShotCooldown: 0.5,
+      shotSpeedMult: 1.06, diveSpeedMult: 1.04,
+    },
+    {
+      wave: 2, title: 'GOLDENE ZANGE', subtitle: 'Zangen-Einflug! Solaris Scarabs & Hegemony Bombers',
+      type: 'formation', entryPattern: 'pincer',
+      rows: [
+        { type: 'solaris_scarab', count: 4, y: 146 },
+        { type: 'hegemony_bomber', count: 4, y: 252 },
+        { type: 'solaris_gunship', count: 5, y: 348 },
+      ],
+      maxDivers: 3, diveInterval: 1.85, firstDiveDelay: 1.5, maxEnemyShots: 9, globalShotCooldown: 0.46,
+      shotSpeedMult: 1.08, diveSpeedMult: 1.05,
+    },
+    {
+      wave: 3, title: 'BEHEMOTH-PHALANX', subtitle: 'Schwere Solaris Behemoths & Obsidian Monoliths',
+      type: 'formation',
+      rows: [
+        { type: 'solaris_behemoth', count: 3, y: 146 },
+        { type: 'obsidian_monolith', count: 3, y: 254 },
+        { type: 'solaris_scarab', count: 4, y: 356 },
+      ],
+      maxDivers: 4, diveInterval: 1.75, firstDiveDelay: 1.4, maxEnemyShots: 10, globalShotCooldown: 0.43,
+      shotSpeedMult: 1.1, diveSpeedMult: 1.06,
+    },
+    {
+      wave: 4, title: 'SONNEN-GARDE', subtitle: 'Asteroiden-Gefecht! Behemoths bewachen den Solaris Overlord MK-II',
+      type: 'formation', asteroidBelt: true,
+      rows: [
+        { type: 'solaris_behemoth', count: 3, y: 144 },
+        { type: 'hegemony_frigate', count: 3, y: 252 },
+        { type: 'solaris_scarab', count: 4, y: 356 },
+      ],
+      maxDivers: 4, diveInterval: 1.68, firstDiveDelay: 1.35, maxEnemyShots: 10, globalShotCooldown: 0.4,
+      shotSpeedMult: 1.12, diveSpeedMult: 1.08,
+    },
+    {
+      wave: 5, title: 'SOLARIS OVERLORD MK-II', subtitle: 'Letzter Boss von Runde 3 – danach öffnet sich Slipstream #3!',
+      type: 'boss', maxEnemyShots: 15, globalShotCooldown: 0.28,
+    },
+  ],
+
+  // SEKTOR 10 (Runde 4, Boss 10: Imperial Super-Warbird MK-II)
+  [
+    {
+      wave: 1, title: 'SCHATTEN-IMPERIUM', subtitle: 'Zangen-Einflug! Getarnte Imperial Valkyries & Darts aus dem Nichts',
+      type: 'formation', entryPattern: 'pincer',
+      rows: [
+        { type: 'imperial_valkyrie', count: 4, y: 146 },
+        { type: 'imperial_striker', count: 5, y: 248 },
+        { type: 'imperial_dart', count: 6, y: 342 },
+      ],
+      maxDivers: 3, diveInterval: 1.9, firstDiveDelay: 1.5, maxEnemyShots: 9, globalShotCooldown: 0.46,
+      shotSpeedMult: 1.08, diveSpeedMult: 1.06,
+    },
+    {
+      wave: 2, title: 'TARN-ASTEROIDEN', subtitle: 'Asteroiden-Gefecht! Imperial Frigates & Jade Sovereigns',
+      type: 'formation', asteroidBelt: true,
+      rows: [
+        { type: 'imperial_frigate', count: 4, y: 146 },
+        { type: 'imperial_bomber', count: 4, y: 250 },
+        { type: 'jade_sovereign', count: 5, y: 348 },
+      ],
+      maxDivers: 4, diveInterval: 1.75, firstDiveDelay: 1.4, maxEnemyShots: 10, globalShotCooldown: 0.42,
+      shotSpeedMult: 1.1, diveSpeedMult: 1.07,
+    },
+    {
+      wave: 3, title: 'ARCHON-LEGION', subtitle: 'Imperial Archons & Nexus Spheres unter schwerem Schirmschutz',
+      type: 'formation',
+      rows: [
+        { type: 'imperial_archon', count: 3, y: 144 },
+        { type: 'nexus_sphere', count: 3, y: 252 },
+        { type: 'imperial_valkyrie', count: 4, y: 354 },
+      ],
+      maxDivers: 4, diveInterval: 1.68, firstDiveDelay: 1.35, maxEnemyShots: 10, globalShotCooldown: 0.4,
+      shotSpeedMult: 1.12, diveSpeedMult: 1.08,
+    },
+    {
+      wave: 4, title: 'IMPERIALE SCHATTENFLOTTE', subtitle: 'Zangen-Einflug! Die komplette Ehrengarde greift an!',
+      type: 'formation', entryPattern: 'pincer',
+      rows: [
+        { type: 'imperial_archon', count: 4, y: 144 },
+        { type: 'imperial_frigate', count: 4, y: 254 },
+        { type: 'imperial_valkyrie', count: 4, y: 356 },
+      ],
+      maxDivers: 4, diveInterval: 1.62, firstDiveDelay: 1.3, maxEnemyShots: 11, globalShotCooldown: 0.38,
+      shotSpeedMult: 1.14, diveSpeedMult: 1.1,
+    },
+    {
+      wave: 5, title: 'IMPERIAL WARBIRD MK-II', subtitle: 'Quanten-Superlaser geladen – maximale Wachsamkeit!',
+      type: 'boss', maxEnemyShots: 15, globalShotCooldown: 0.28,
+    },
+  ],
+
+  // SEKTOR 11 (Runde 4, Boss 11: Void Leviathan MK-II)
+  [
+    {
+      wave: 1, title: 'SUBRAUM-SINGULARITÄT', subtitle: 'Asteroiden-Gefecht! Void Reapers & Nexus Cubes aus dem Riss',
+      type: 'formation', asteroidBelt: true,
+      rows: [
+        { type: 'nexus_cube', count: 4, y: 146 },
+        { type: 'void_reaper', count: 5, y: 250 },
+        { type: 'void_stinger', count: 5, y: 346 },
+      ],
+      maxDivers: 4, diveInterval: 1.8, firstDiveDelay: 1.45, maxEnemyShots: 10, globalShotCooldown: 0.43,
+      shotSpeedMult: 1.1, diveSpeedMult: 1.08,
+    },
+    {
+      wave: 2, title: 'ABGRUND-KOLLEKTIV', subtitle: 'Zangen-Einflug! Void Krakens & Obsidian Monoliths vereint',
+      type: 'formation', entryPattern: 'pincer',
+      rows: [
+        { type: 'void_kraken', count: 3, y: 144 },
+        { type: 'obsidian_monolith', count: 4, y: 252 },
+        { type: 'void_crescent', count: 4, y: 354 },
+      ],
+      maxDivers: 4, diveInterval: 1.7, firstDiveDelay: 1.35, maxEnemyShots: 10, globalShotCooldown: 0.4,
+      shotSpeedMult: 1.12, diveSpeedMult: 1.09,
+    },
+    {
+      wave: 3, title: 'HYDRA-ASSIMILATION', subtitle: 'Void Hydras & Nexus Spheres erzeugen Kreuzfeuer!',
+      type: 'formation',
+      rows: [
+        { type: 'void_hydra', count: 3, y: 144 },
+        { type: 'nexus_sphere', count: 3, y: 254 },
+        { type: 'void_kraken', count: 3, y: 358 },
+      ],
+      maxDivers: 4, diveInterval: 1.62, firstDiveDelay: 1.3, maxEnemyShots: 11, globalShotCooldown: 0.38,
+      shotSpeedMult: 1.14, diveSpeedMult: 1.1,
+    },
+    {
+      wave: 4, title: 'LEVIATHAN-ERWACHEN', subtitle: 'Asteroiden-Gefecht! Durchbreche die letzte Abgrund-Linie!',
+      type: 'formation', asteroidBelt: true,
+      rows: [
+        { type: 'void_hydra', count: 4, y: 144 },
+        { type: 'void_kraken', count: 4, y: 254 },
+        { type: 'void_crescent', count: 4, y: 356 },
+      ],
+      maxDivers: 4, diveInterval: 1.56, firstDiveDelay: 1.25, maxEnemyShots: 11, globalShotCooldown: 0.36,
+      shotSpeedMult: 1.16, diveSpeedMult: 1.12,
+    },
+    {
+      wave: 5, title: 'VOID LEVIATHAN MK-II', subtitle: 'Violetter Superlaser-Strahl aktiv – weiche rechtzeitig aus!',
+      type: 'boss', maxEnemyShots: 16, globalShotCooldown: 0.27,
+    },
+  ],
+
+  // SEKTOR 12 (Runde 4, FINALE: Hegemony Dreadnought OMEGA -> Slipstream #4!)
+  [
+    {
+      wave: 1, title: 'FINALES EISEN-BOLLWERK', subtitle: 'Zangen-Einflug! Hegemony Vanguards & Interceptors in Überzahl',
+      type: 'formation', entryPattern: 'pincer',
+      rows: [
+        { type: 'hegemony_vanguard', count: 4, y: 146 },
+        { type: 'hegemony_gunship', count: 4, y: 250 },
+        { type: 'hegemony_interceptor', count: 5, y: 346 },
+      ],
+      maxDivers: 4, diveInterval: 1.75, firstDiveDelay: 1.4, maxEnemyShots: 10, globalShotCooldown: 0.42,
+      shotSpeedMult: 1.12, diveSpeedMult: 1.08,
+    },
+    {
+      wave: 2, title: 'KEIL-STURM IM TRÜMMERFELD', subtitle: 'Asteroiden-Gefecht! Hegemony Frigates & Bombers rücken vor!',
+      type: 'formation', asteroidBelt: true,
+      rows: [
+        { type: 'hegemony_frigate', count: 3, y: 144 },
+        { type: 'hegemony_bomber', count: 4, y: 252 },
+        { type: 'hegemony_vanguard', count: 4, y: 354 },
+      ],
+      maxDivers: 4, diveInterval: 1.65, firstDiveDelay: 1.35, maxEnemyShots: 11, globalShotCooldown: 0.39,
+      shotSpeedMult: 1.14, diveSpeedMult: 1.1,
+    },
+    {
+      wave: 3, title: 'GALAKTISCHE ÜBERMACHT', subtitle: 'Elite-Flaggschiffe aller 6 Imperien greifen gemeinsam an!',
+      type: 'formation', entryPattern: 'pincer',
+      rows: [
+        { type: 'hegemony_frigate', count: 3, y: 144 },
+        { type: 'void_hydra', count: 3, y: 254 },
+        { type: 'solaris_behemoth', count: 3, y: 358 },
+      ],
+      maxDivers: 4, diveInterval: 1.58, firstDiveDelay: 1.3, maxEnemyShots: 11, globalShotCooldown: 0.37,
+      shotSpeedMult: 1.16, diveSpeedMult: 1.12,
+    },
+    {
+      wave: 4, title: 'OMEGA-SCHILDWALL', subtitle: 'Letzte Welle der 12-Sektoren-Kampagne – gib alles!',
+      type: 'formation', asteroidBelt: true,
+      rows: [
+        { type: 'hegemony_frigate', count: 4, y: 144 },
+        { type: 'imperial_archon', count: 3, y: 254 },
+        { type: 'nexus_sphere', count: 3, y: 358 },
+      ],
+      maxDivers: 5, diveInterval: 1.52, firstDiveDelay: 1.25, maxEnemyShots: 12, globalShotCooldown: 0.35,
+      shotSpeedMult: 1.18, diveSpeedMult: 1.14,
+    },
+    {
+      wave: 5, title: 'HEGEMONY DREADNOUGHT OMEGA', subtitle: 'Großes Finale von Sektor 12 – Superlaser & volle Feuerkraft!',
+      type: 'boss', maxEnemyShots: 16, globalShotCooldown: 0.26,
     },
   ],
 ];
@@ -779,5 +1040,54 @@ export const POWERUP_TYPES = {
   phaser: { id: 'phaser', label: 'P', title: 'PHASER UPGRADE', color: '#4be4ff' },
   shield: { id: 'shield', label: 'S', title: 'SCHILD VOLL', color: '#4dff9e' },
   torpedo: { id: 'torpedo', label: 'T', title: 'PHOTON-LADUNG', color: '#ffae42' },
+  wingman: { id: 'wingman', label: 'W', title: 'FLÜGELMANN-SHUTTLES', color: '#c47bff' },
   life: { id: 'life', label: '+1', title: 'EXTRA-SCHIFF', color: '#ff6685' },
 };
+
+export const HANGAR_UPGRADES = [
+  {
+    id: 'phaser_amp',
+    name: 'PHASER-ÜBERLADUNG',
+    desc: '+15% Waffenschaden & +1 Phaser-Stufe',
+    cost: 450,
+    maxLevel: 3,
+    icon: '⚡',
+    accent: '#4be4ff',
+  },
+  {
+    id: 'shield_cap',
+    name: 'SCHILD-KONDENSATOR',
+    desc: '-18% Schild-Abklingzeit & +0.4s Dauer',
+    cost: 400,
+    maxLevel: 3,
+    icon: '◈',
+    accent: '#4dff9e',
+  },
+  {
+    id: 'photon_core',
+    name: 'PHOTON-REAKTOR',
+    desc: '+30% schnellere Photon-Salven-Ladung',
+    cost: 400,
+    maxLevel: 3,
+    icon: '✦',
+    accent: '#ffae42',
+  },
+  {
+    id: 'wingman_pack',
+    name: 'FLÜGELMANN-ESKORTE',
+    desc: '2 Kampf-Shuttles starten im nächsten Sektor!',
+    cost: 350,
+    maxLevel: 99,
+    icon: '▲',
+    accent: '#c47bff',
+  },
+  {
+    id: 'hull_ship',
+    name: 'RESERVE-RAUMSCHIFF',
+    desc: '+1 Extra-Schiff für deine Flotte (max. 6)',
+    cost: 600,
+    maxLevel: 99,
+    icon: '+1',
+    accent: '#ff6685',
+  },
+];

@@ -2,28 +2,34 @@ import {
   GAME_WIDTH,
   GAME_HEIGHT,
   SECTORS_PER_ROUND,
+  TOTAL_CAMPAIGN_SECTORS,
   PLAYER_SHIPS,
+  BOSS_ROSTER,
   DIFFICULTY_MODES,
   getWavesForSector,
   POWERUP_TYPES,
-} from './config.js?v=3.5';
-import { assets } from './assets.js?v=3.5';
-import { sound } from './audio.js?v=3.5';
-import { StarfieldBackground } from './background.js?v=3.5';
-import { GamepadManager } from './gamepad.js?v=3.5';
-import { SlipstreamWormhole } from './wormhole.js?v=3.5';
+  HANGAR_UPGRADES,
+} from './config.js?v=4.0';
+import { assets } from './assets.js?v=4.0';
+import { sound } from './audio.js?v=4.0';
+import { StarfieldBackground } from './background.js?v=4.0';
+import { GamepadManager } from './gamepad.js?v=4.0';
+import { SlipstreamWormhole } from './wormhole.js?v=4.0';
+import { MedalManager, MEDAL_CATALOG } from './medals.js?v=4.0';
 import {
   Player,
   Enemy,
   BossMothership,
   PowerUp,
+  TreasureConvoy,
+  CombatAsteroid,
   Particle,
   Shockwave,
   FloatingText,
   PlayerDestructionFX,
   BossDestructionFX,
-} from './entities.js?v=3.5';
-import { Renderer } from './renderer.js?v=3.5';
+} from './entities.js?v=4.0';
+import { Renderer } from './renderer.js?v=4.0';
 
 const HIGHSCORE_KEY = 'phoenix_starfleet_highscore_v1';
 
@@ -53,9 +59,20 @@ class PhoenixStarfleetGame {
     this.overlayTitle = document.getElementById('overlay-title');
     this.overlayPause = document.getElementById('overlay-pause');
     this.overlayGameOver = document.getElementById('overlay-gameover');
+    this.overlayHangar = document.getElementById('overlay-hangar');
+    this.overlayMedals = document.getElementById('overlay-medals');
     this.shipSelector = document.getElementById('ship-selector');
     this.difficultySelector = document.getElementById('difficulty-selector');
     this.sectorSelector = document.getElementById('sector-selector');
+    this.elHangarCredits = document.getElementById('hangar-credits');
+    this.elHangarGrid = document.getElementById('hangar-grid');
+    this.btnHangarContinue = document.getElementById('btn-hangar-continue');
+    this.btnMedals = document.getElementById('btn-medals');
+    this.btnMedalsClose = document.getElementById('btn-medals-close');
+    this.elMedalsCount = document.getElementById('medals-count');
+    this.elMedalsGrid = document.getElementById('medals-grid');
+
+    this.medals = new MedalManager();
 
     this.btnStart = document.getElementById('btn-start');
     this.btnResume = document.getElementById('btn-resume');
@@ -71,10 +88,12 @@ class PhoenixStarfleetGame {
     this.btnTouchTorpedo = document.getElementById('touch-torpedo');
 
     // Game state
-    this.mode = 'title'; // title | playing | paused | gameover
+    this.mode = 'title'; // title | playing | paused | hangar | gameover
     this.selectedShipId = 'vanguard';
     this.difficultyId = 'normal';
-    this.startOption = '1'; // '1'..'7' or 'warp'
+    this.startOption = '1'; // '1'..'12' | 'warp' | 'bossrush'
+    this.bossRush = false;
+    this.bossRushIndex = 0;
     this.autoFire = true;
     this.score = 0;
     this.highscore = Number(localStorage.getItem(HIGHSCORE_KEY) || 0);
@@ -83,6 +102,22 @@ class PhoenixStarfleetGame {
     this.waveIndex = 0; // 0..4 (loops with sector++)
     this.nextWaveTimer = 0;
     this.globalEnemyFireTimer = 1.5;
+
+    // v4.0 Combo, Hangar Credits, Convoys, Combat Asteroids & Medals
+    this.comboCount = 0;
+    this.comboMult = 1;
+    this.comboTimer = 0;
+    this.comboMaxTimer = 4.2;
+    this.maxCombo = 1;
+    this.credits = 0;
+    this.hangarLevels = {};
+    this.pendingWingmen = false;
+    this.treasureConvoy = null;
+    this.convoyTimer = 99;
+    this.convoySpawnedThisWave = false;
+    this.combatAsteroids = [];
+    this.asteroidWaveTimer = 2.0;
+    this.medalToast = null;
 
     this.player = null;
     this.playerDestruction = null;
@@ -196,20 +231,21 @@ class PhoenixStarfleetGame {
   _buildSectorSelector() {
     if (!this.sectorSelector) return;
     this.sectorSelector.innerHTML = '';
-    const options = [
-      { id: '1', label: 'S1', title: 'Sektor 1 – Phoenix Dreadnought' },
-      { id: '2', label: 'S2', title: 'Sektor 2 – Solaris Overlord' },
-      { id: '3', label: 'S3', title: 'Sektor 3 – Imperial Super-Warbird' },
-      { id: '4', label: 'S4', title: 'Sektor 4 – Nexus Collective' },
-      { id: '5', label: 'S5', title: 'Sektor 5 – Void Leviathan' },
-      { id: '6', label: 'S6 ★', title: 'Sektor 6 – Eisen-Imperium (NEU!)' },
-      { id: '7', label: 'S7', title: 'Sektor 7 – Omega Citadel' },
-      { id: 'warp', label: '⚡ SLIPSTREAM', title: 'Direktstart ins Quantum-Slipstream-Level!', isWarp: true },
-    ];
+    const options = [];
+    for (let s = 1; s <= TOTAL_CAMPAIGN_SECTORS; s++) {
+      options.push({
+        id: String(s),
+        label: s === 6 ? 'S6★' : s === 12 ? 'S12★' : `S${s}`,
+        title: `Sektor ${s}${s >= 7 ? ' (Boss-Superlaser!)' : ''}`,
+      });
+    }
+    options.push({ id: 'warp', label: '⚡ SLIPSTREAM', title: 'Direktstart ins Quantum-Slipstream-Level!', extraClass: 'warp-pill' });
+    options.push({ id: 'bossrush', label: '⚔ BOSS-RUSH', title: 'Alle 7 Mutterschiffe direkt hintereinander!', extraClass: 'bossrush-pill' });
+
     options.forEach((opt) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `diff-pill sector-pill${opt.isWarp ? ' warp-pill' : ''}${opt.id === this.startOption ? ' selected' : ''}`;
+      btn.className = `diff-pill sector-pill${opt.extraClass ? ' ' + opt.extraClass : ''}${opt.id === this.startOption ? ' selected' : ''}`;
       btn.dataset.startId = opt.id;
       btn.textContent = opt.label;
       btn.title = opt.title;
@@ -223,6 +259,40 @@ class PhoenixStarfleetGame {
       });
       this.sectorSelector.appendChild(btn);
     });
+    this._refreshMedalCounter();
+  }
+
+  _refreshMedalCounter() {
+    if (this.elMedalsCount) {
+      this.elMedalsCount.textContent = `${this.medals.count}/${this.medals.total}`;
+    }
+  }
+
+  _openMedalsModal() {
+    if (!this.overlayMedals || !this.elMedalsGrid) return;
+    this.elMedalsGrid.innerHTML = '';
+    MEDAL_CATALOG.forEach((m) => {
+      const has = this.medals.has(m.id);
+      const card = document.createElement('div');
+      card.className = `medal-card${has ? ' unlocked' : ''}`;
+      card.innerHTML = `
+        <div class="medal-icon">${has ? m.icon : '🔒'}</div>
+        <div>
+          <div class="medal-title">${m.title}</div>
+          <div class="medal-desc">${m.desc}</div>
+        </div>
+      `;
+      this.elMedalsGrid.appendChild(card);
+    });
+    this.overlayMedals.classList.remove('hidden');
+  }
+
+  _unlockMedal(id) {
+    const medal = this.medals.unlock(id);
+    if (!medal) return;
+    sound.playMedalUnlock();
+    this.medalToast = { medal, timer: 3.4, duration: 3.4 };
+    this._refreshMedalCounter();
   }
 
   _bindEvents() {
@@ -297,6 +367,26 @@ class PhoenixStarfleetGame {
     this.btnResume.addEventListener('click', () => this.resumeGame());
     this.btnQuit.addEventListener('click', () => this.showTitle());
     this.btnMenu.addEventListener('click', () => this.showTitle());
+    if (this.btnHangarContinue) {
+      this.btnHangarContinue.addEventListener('click', () => {
+        sound.unlock();
+        sound.playHit();
+        this._continueFromHangar();
+      });
+    }
+    if (this.btnMedals) {
+      this.btnMedals.addEventListener('click', () => {
+        sound.unlock();
+        sound.playHit();
+        this._openMedalsModal();
+      });
+    }
+    if (this.btnMedalsClose) {
+      this.btnMedalsClose.addEventListener('click', () => {
+        sound.playHit();
+        this.overlayMedals.classList.add('hidden');
+      });
+    }
     this.btnAutofire.addEventListener('click', () => this._toggleAutoFire());
     this.btnMusic.addEventListener('click', () => {
       sound.unlock();
@@ -396,7 +486,10 @@ class PhoenixStarfleetGame {
     this.overlayTitle.classList.remove('hidden');
     this.overlayPause.classList.add('hidden');
     this.overlayGameOver.classList.add('hidden');
+    if (this.overlayHangar) this.overlayHangar.classList.add('hidden');
+    if (this.overlayMedals) this.overlayMedals.classList.add('hidden');
     this.elBossHud.classList.add('hidden');
+    this._refreshMedalCounter();
   }
 
   pauseGame() {
@@ -416,15 +509,39 @@ class PhoenixStarfleetGame {
     this.score = 0;
     this.kills = 0;
     const isDirectWarp = this.startOption === 'warp';
-    this.sector = isDirectWarp ? 0 : Math.max(1, Number(this.startOption) || 1);
+    this.bossRush = this.startOption === 'bossrush';
+    this.bossRushIndex = 0;
+    this.sector = isDirectWarp ? 0 : this.bossRush ? 1 : Math.max(1, Number(this.startOption) || 1);
     this.waveIndex = 0;
     this.nextWaveTimer = 0;
+
+    // Reset v4.0 run progression
+    this.comboCount = 0;
+    this.comboMult = 1;
+    this.comboTimer = 0;
+    this.maxCombo = 1;
+    this.credits = isDirectWarp ? 250 : 0;
+    this.hangarLevels = {};
+    this.pendingWingmen = false;
+    this.treasureConvoy = null;
+    this.combatAsteroids = [];
+    this.medalToast = null;
 
     const diff = DIFFICULTY_MODES[this.difficultyId] || DIFFICULTY_MODES.normal;
     this.player = new Player(this.selectedShipId);
     this.player.lives += diff.extraLives || 0;
-    if (this.sector >= 5) this.player.weaponLevel = 3;
-    else if (this.sector >= 3) this.player.weaponLevel = 2;
+    if (this.bossRush) {
+      this.player.weaponLevel = 3;
+      this.player.lives = Math.max(4, this.player.lives);
+      this.player.torpedoCharge = 65;
+    } else if (this.sector >= 8) {
+      this.player.weaponLevel = 4;
+    } else if (this.sector >= 5) {
+      this.player.weaponLevel = 3;
+    } else if (this.sector >= 3) {
+      this.player.weaponLevel = 2;
+    }
+
     this.playerDestruction = null;
     this.bossDestruction = null;
     this._lastWeaponLevel = -1;
@@ -442,14 +559,126 @@ class PhoenixStarfleetGame {
     this.overlayTitle.classList.add('hidden');
     this.overlayPause.classList.add('hidden');
     this.overlayGameOver.classList.add('hidden');
+    if (this.overlayHangar) this.overlayHangar.classList.add('hidden');
+    if (this.overlayMedals) this.overlayMedals.classList.add('hidden');
     this.elBossHud.classList.add('hidden');
 
     if (isDirectWarp) {
       this.startWormhole();
+    } else if (this.bossRush) {
+      this._startBossRushStage();
     } else {
       this._startWave();
     }
     this._updateHud();
+  }
+
+  _startBossRushStage() {
+    const bossSector = this.bossRushIndex + 1;
+    this.sector = bossSector;
+    this.waveIndex = 4;
+    this.enemies = [];
+    this.boss = new BossMothership(bossSector);
+    // Activate Superlaser from Boss #4 onward in Boss-Rush!
+    this.boss.hasSuperlaser = this.bossRushIndex >= 3;
+    this.bossDestruction = null;
+    this.wormhole = null;
+    this.treasureConvoy = null;
+    this.combatAsteroids = [];
+    this.globalEnemyFireTimer = 1.4;
+
+    this.background.setSector(bossSector);
+    this.background.triggerWarp(1.0);
+    this.elBossHud.classList.remove('hidden');
+    sound.setMusicMode('boss_intro');
+    sound.playBossAlarm();
+    this.banner = {
+      eyebrow: `BOSS-RUSH // MUTTERSCHIFF ${bossSector}/${BOSS_ROSTER.length}`,
+      title: this.boss.cfg.name,
+      subtitle: this.boss.hasSuperlaser
+        ? 'ACHTUNG: Superlaser-Strahl aktiv! Durchbreche alle 3 Phasen!'
+        : '1. Schilde & Panzerung  ·  2. Bordkanonen  ·  3. Korpus & Kern!',
+      timer: 4.5,
+      duration: 4.5,
+      isBoss: true,
+    };
+    this._updateHud();
+  }
+
+  _openHangar() {
+    this.mode = 'hangar';
+    this.wormhole = null;
+    this.elBossHud.classList.add('hidden');
+    this._renderHangarUI();
+    if (this.overlayHangar) this.overlayHangar.classList.remove('hidden');
+  }
+
+  _renderHangarUI() {
+    if (!this.elHangarGrid || !this.elHangarCredits) return;
+    this.elHangarCredits.textContent = `${this.credits} CR`;
+    const nextSec = this.sector + 1;
+    if (this.btnHangarContinue) {
+      this.btnHangarContinue.textContent = `WEITER ZU SEKTOR ${nextSec}`;
+    }
+    this.elHangarGrid.innerHTML = '';
+    HANGAR_UPGRADES.forEach((upg) => {
+      const lvl = this.hangarLevels[upg.id] || 0;
+      const isMax = lvl >= upg.maxLevel || (upg.id === 'hull_ship' && this.player.lives >= 6);
+      const isPending = upg.id === 'wingman_pack' && this.pendingWingmen;
+      const cost = upg.cost + (upg.maxLevel <= 5 ? lvl * 180 : 0);
+      const canAfford = this.credits >= cost && !isMax && !isPending;
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'hangar-card';
+      card.disabled = !canAfford;
+      card.innerHTML = `
+        <div class="hangar-head" style="color:${upg.accent}">
+          <span>${upg.icon} ${upg.name}</span>
+          <span>${upg.maxLevel <= 5 ? `${lvl}/${upg.maxLevel}` : isPending ? 'BEREIT' : ''}</span>
+        </div>
+        <div class="hangar-desc">${upg.desc}</div>
+        <div class="hangar-foot">
+          <span>${isMax ? 'MAXIMAL' : isPending ? 'AUSGERÜSTET' : `${cost} CR`}</span>
+          <span>${canAfford ? 'KAUFEN →' : ''}</span>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        if (!canAfford) return;
+        this.credits -= cost;
+        this.hangarLevels[upg.id] = lvl + 1;
+        sound.playPowerUp();
+        if (upg.id === 'phaser_amp') {
+          this.player.damageBonusMult += 0.15;
+          this.player.weaponLevel = Math.min(4, this.player.weaponLevel + 1);
+        } else if (upg.id === 'shield_cap') {
+          this.player.shieldCooldownMult *= 0.82;
+          this.player.shieldDurationBonus += 0.4;
+        } else if (upg.id === 'photon_core') {
+          this.player.torpedoGainMult += 0.30;
+        } else if (upg.id === 'wingman_pack') {
+          this.pendingWingmen = true;
+        } else if (upg.id === 'hull_ship') {
+          this.player.lives = Math.min(6, this.player.lives + 1);
+        }
+        this._renderHangarUI();
+        this._updateHud();
+      });
+      this.elHangarGrid.appendChild(card);
+    });
+  }
+
+  _continueFromHangar() {
+    if (this.overlayHangar) this.overlayHangar.classList.add('hidden');
+    this.mode = 'playing';
+    this.waveIndex = 0;
+    this.sector += 1;
+    this._startWave();
+    if (this.pendingWingmen && this.player) {
+      this.pendingWingmen = false;
+      this.player.activateWingmen(24);
+      this.floatingTexts.push(new FloatingText(this.player.x, this.player.y - 52, 'FLÜGELMANN-ESKORTE AKTIV!', '#c47bff', 16));
+    }
   }
 
   _startWave() {
@@ -460,6 +689,11 @@ class PhoenixStarfleetGame {
     this.boss = null;
     this.bossDestruction = null;
     this.wormhole = null;
+    this.treasureConvoy = null;
+    this.convoySpawnedThisWave = false;
+    this.convoyTimer = def.type === 'formation' && def.wave >= 2 ? (5.5 + Math.random() * 5.0) : 999;
+    this.combatAsteroids = [];
+    this.asteroidWaveTimer = 1.6;
     this.formTime = 0;
     this.diveTimer = def.firstDiveDelay || 2.5;
     this.globalEnemyFireTimer = 1.6;
@@ -496,13 +730,20 @@ class PhoenixStarfleetGame {
         isBoss: false,
       };
 
+      let spawnOrder = 0;
       for (const row of def.rows) {
         const marginX = row.count <= 4 ? 175 : 115;
         const usableW = GAME_WIDTH - marginX * 2;
         const step = row.count > 1 ? usableW / (row.count - 1) : 0;
         for (let i = 0; i < row.count; i++) {
           const hx = row.count > 1 ? marginX + i * step : GAME_WIDTH / 2;
-          this.enemies.push(new Enemy(row.type, hx, row.y, this.sector, diff.enemyHpMult));
+          this.enemies.push(
+            new Enemy(row.type, hx, row.y, this.sector, diff.enemyHpMult, {
+              entryPattern: def.entryPattern || 'drop',
+              entryDelay: def.entryPattern === 'pincer' ? spawnOrder * 0.11 : 0,
+            })
+          );
+          spawnOrder += 1;
         }
       }
     }
@@ -582,21 +823,40 @@ class PhoenixStarfleetGame {
     if (Math.random() > chance) return;
     const roll = Math.random();
     let cfg = POWERUP_TYPES.phaser;
-    if (roll < 0.42) cfg = POWERUP_TYPES.phaser;
-    else if (roll < 0.70) cfg = POWERUP_TYPES.torpedo;
-    else if (roll < 0.90) cfg = POWERUP_TYPES.shield;
+    if (roll < 0.36) cfg = POWERUP_TYPES.phaser;
+    else if (roll < 0.60) cfg = POWERUP_TYPES.torpedo;
+    else if (roll < 0.76) cfg = POWERUP_TYPES.shield;
+    else if (roll < 0.90) cfg = POWERUP_TYPES.wingman;
     else cfg = POWERUP_TYPES.life;
     this.powerUps.push(new PowerUp(x, y, cfg));
   }
 
-  _addScore(pts, x, y, color = '#9ff5ff') {
-    this.score += pts;
+  _registerKill() {
+    this.kills += 1;
+    this.comboCount += 1;
+    this.comboTimer = this.comboMaxTimer;
+    const prevMult = this.comboMult;
+    this.comboMult =
+      this.comboCount >= 24 ? 5 : this.comboCount >= 14 ? 4 : this.comboCount >= 7 ? 3 : this.comboCount >= 3 ? 2 : 1;
+    if (this.comboMult > this.maxCombo) this.maxCombo = this.comboMult;
+    if (this.comboMult >= 4) this._unlockMedal('combo_x4');
+    if (this.comboMult >= 5) this._unlockMedal('combo_x5');
+    if (this.comboMult > prevMult && this.player) {
+      this.floatingTexts.push(new FloatingText(this.player.x, this.player.y - 62, `KOMBO ×${this.comboMult}!`, '#ffd86b', 17));
+    }
+  }
+
+  _addScore(pts, x, y, color = '#9ff5ff', applyCombo = false) {
+    const finalPts = applyCombo ? Math.round(pts * this.comboMult) : Math.round(pts);
+    this.score += finalPts;
+    if (this.score >= 100000) this._unlockMedal('score_100k');
     if (this.score > this.highscore) {
       this.highscore = this.score;
       localStorage.setItem(HIGHSCORE_KEY, String(this.highscore));
     }
     if (x !== undefined && y !== undefined) {
-      this.floatingTexts.push(new FloatingText(x, y, `+${pts}`, color, 14));
+      const label = applyCombo && this.comboMult > 1 ? `+${finalPts} (×${this.comboMult})` : `+${finalPts}`;
+      this.floatingTexts.push(new FloatingText(x, y, label, color, 14));
     }
   }
 
@@ -617,6 +877,10 @@ class PhoenixStarfleetGame {
     this.player.weaponLevel = Math.max(1, this.player.weaponLevel - 1);
     this.player.alive = false;
     this.player.respawnTimer = 2.45;
+    // Taking a hit resets the active combo streak
+    this.comboCount = 0;
+    this.comboMult = 1;
+    this.comboTimer = 0;
 
     if (this.player.lives <= 0) {
       setTimeout(() => {
@@ -625,12 +889,23 @@ class PhoenixStarfleetGame {
     }
   }
 
-  _triggerGameOver() {
+  _triggerGameOver(victory = false) {
     this.mode = 'gameover';
-    sound.setMusicMode('gameover');
+    sound.setMusicMode(victory ? 'title' : 'gameover');
+    const elEyebrow = document.getElementById('go-eyebrow');
+    const elTitle = document.getElementById('go-title');
+    if (elEyebrow) elEyebrow.textContent = victory ? 'MISSION ERFOLGREICH' : 'SCHIFF VERLOREN';
+    if (elTitle) {
+      elTitle.textContent = victory ? 'SIEG DER STERNENFLOTTE!' : 'GAME OVER';
+      elTitle.classList.toggle('danger-text', !victory);
+    }
     document.getElementById('go-score').textContent = this.score.toLocaleString('de-DE');
-    document.getElementById('go-wave').textContent = `${this.sector} – ${this.waveIndex + 1}`;
+    document.getElementById('go-wave').textContent = this.bossRush
+      ? `BOSS ${Math.min(BOSS_ROSTER.length, this.bossRushIndex + 1)}/${BOSS_ROSTER.length}`
+      : `${this.sector} – ${this.waveIndex + 1}`;
     document.getElementById('go-kills').textContent = String(this.kills);
+    const elCombo = document.getElementById('go-combo');
+    if (elCombo) elCombo.textContent = `×${this.maxCombo}`;
     document.getElementById('go-newhigh').classList.toggle('hidden', this.score < this.highscore || this.score === 0);
     this.overlayGameOver.classList.remove('hidden');
   }
@@ -677,12 +952,16 @@ class PhoenixStarfleetGame {
       bossDestruction: this.mode === 'title' ? null : this.bossDestruction,
       enemies: this.enemies,
       boss: this.boss,
+      treasureConvoy: this.treasureConvoy,
+      combatAsteroids: this.combatAsteroids,
       projectiles: this.projectiles,
       powerUps: this.powerUps,
       particles: this.particles,
       shockwaves: this.shockwaves,
       floatingTexts: this.floatingTexts,
       banner: this.banner,
+      combo: { mult: this.comboMult, timer: this.comboTimer, maxTimer: this.comboMaxTimer },
+      medalToast: this.medalToast,
       shake: this.shake,
       screenFlash: this.screenFlash,
       screenFlashColor: this.screenFlashColor,
@@ -696,6 +975,14 @@ class PhoenixStarfleetGame {
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 26);
     if (this.screenFlash > 0) this.screenFlash = Math.max(0, this.screenFlash - dt * 2.2);
     if (this.banner && this.banner.timer > 0) this.banner.timer -= dt;
+    if (this.medalToast && this.medalToast.timer > 0) this.medalToast.timer -= dt;
+    if (this.comboTimer > 0) {
+      this.comboTimer -= dt;
+      if (this.comboTimer <= 0) {
+        this.comboCount = 0;
+        this.comboMult = 1;
+      }
+    }
 
     // 1. Player update + slow destruction FX
     const inWormhole = Boolean(this.wormhole);
@@ -732,11 +1019,14 @@ class PhoenixStarfleetGame {
         },
         onOrbCollect: (ox, oy) => {
           sound.playWarpOrb();
+          this.credits += 120;
           this.shockwaves.push(new Shockwave(ox, oy, 58, '#e8fbff', 0.35));
           this._addScore(300, ox, oy, '#ffd86b');
+          this.floatingTexts.push(new FloatingText(ox, oy - 22, '+120 CR', '#80f4ff', 12));
         },
         onLifeCollect: (ox, oy) => {
           sound.playPowerUp();
+          this.credits += 150;
           this.shockwaves.push(new Shockwave(ox, oy, 84, '#4dff9e', 0.48));
           this.shockwaves.push(new Shockwave(ox, oy, 56, '#ff6699', 0.34));
           this._spawnHitSparks(ox, oy, '#4dff9e', 14);
@@ -751,26 +1041,27 @@ class PhoenixStarfleetGame {
         },
         onNearMiss: (nx, ny) => {
           sound.playHit();
+          this.credits += 60;
           this._spawnHitSparks(nx, ny, '#72f4ff', 6);
           this._addScore(150, nx, ny, '#72f4ff');
-          this.floatingTexts.push(new FloatingText(nx, ny - 22, 'KNAPP!', '#72f4ff', 13));
+          this.floatingTexts.push(new FloatingText(nx, ny - 22, 'KNAPP! +60 CR', '#72f4ff', 13));
         },
         onComplete: ({ flawless }) => {
           sound.playWarpEntry();
           this.screenFlash = 0.78;
           this.screenFlashColor = 'rgba(195, 250, 255, 0.72)';
           const bonus = flawless ? 2500 : 1200;
+          this.credits += flawless ? 400 : 250;
           this._addScore(bonus, GAME_WIDTH / 2, 420, '#ffd86b');
-          if (flawless && this.player.lives < 5) {
-            this.player.lives += 1;
-            this.floatingTexts.push(new FloatingText(GAME_WIDTH / 2, 385, 'FEHLERFREI! +1 SCHIFF!', '#4dff9e', 20));
-          } else {
-            this.floatingTexts.push(new FloatingText(GAME_WIDTH / 2, 385, 'SLIPSTREAM GESCHAFFT!', '#4be4ff', 20));
+          if (flawless) {
+            this._unlockMedal('slipstream_ace');
+            if (this.player.lives < 6) {
+              this.player.lives += 1;
+              this.floatingTexts.push(new FloatingText(GAME_WIDTH / 2, 385, 'FEHLERFREI! +1 SCHIFF!', '#4dff9e', 20));
+            }
           }
-          this.wormhole = null;
-          this.waveIndex = 0;
-          this.sector += 1;
-          this._startWave();
+          // Open Starfleet Hangar Drydock so player can spend Slipstream Credits!
+          this._openHangar();
         },
       });
 
@@ -817,7 +1108,54 @@ class PhoenixStarfleetGame {
           this.diveTimer = Math.max(0.75, baseDive - (this.sector - 1) * 0.2);
         }
       }
+
+      // Golden Treasure Convoy Event (once during Waves 2-4!)
+      if (!this.convoySpawnedThisWave && !this.bossRush) {
+        this.convoyTimer -= dt;
+        if (this.convoyTimer <= 0 && this.enemies.length >= 2) {
+          this.convoySpawnedThisWave = true;
+          this.treasureConvoy = new TreasureConvoy(this.sector);
+          sound.playConvoyAlert();
+          this.floatingTexts.push(new FloatingText(GAME_WIDTH / 2, 128, '★ SCHATZSCHIFF GESICHTET! ★', '#ffd86b', 18));
+        }
+      }
+
+      // Asteroid-Belt Combat Wave Spawner!
+      if (def.asteroidBelt && this.enemies.length > 0) {
+        this.asteroidWaveTimer -= dt;
+        if (this.asteroidWaveTimer <= 0 && this.combatAsteroids.length < 5) {
+          this.asteroidWaveTimer = Math.max(1.15, 2.0 - this.sector * 0.06);
+          this.combatAsteroids.push(new CombatAsteroid(this.sector));
+        }
+      }
     }
+
+    // Update Treasure Convoy
+    if (this.treasureConvoy && this.treasureConvoy.alive) {
+      this.treasureConvoy.update(dt);
+    }
+
+    // Update Combat Asteroids (shootable & dodgeable!)
+    for (const ast of this.combatAsteroids) {
+      if (!ast.alive) continue;
+      ast.update(dt);
+      if (this.player.alive) {
+        const dist = Math.hypot(ast.x - this.player.x, ast.y - this.player.y);
+        const hitR = ast.radius * 0.78 + (this.player.shieldActive ? 50 : this.player.width * 0.30);
+        if (dist < hitR) {
+          ast.alive = false;
+          if (this.player.shieldActive) {
+            sound.playExplosion('small');
+            this._spawnExplosion(ast.x, ast.y, '#4be4ff', 18, 52);
+            this._addScore(150, ast.x, ast.y, '#4be4ff', true);
+          } else {
+            this._spawnExplosion(ast.x, ast.y, '#ff9a3c', 22, 60);
+            this._damagePlayer();
+          }
+        }
+      }
+    }
+    this.combatAsteroids = this.combatAsteroids.filter((a) => a.alive);
 
     const activeEnemyShots = () => this.projectiles.reduce((n, pr) => n + (pr.alive && !pr.isPlayer ? 1 : 0), 0);
     const maxEnemyShots = Math.max(
@@ -855,10 +1193,10 @@ class PhoenixStarfleetGame {
         if (dist < hitDist) {
           if (this.player.shieldActive) {
             enemy.alive = false;
-            this.kills += 1;
+            this._registerKill();
             sound.playExplosion('small');
             this._spawnExplosion(enemy.x, enemy.y, '#4be4ff', 22, 55);
-            this._addScore(enemy.cfg.score, enemy.x, enemy.y, '#4dff9e');
+            this._addScore(enemy.cfg.score, enemy.x, enemy.y, '#4dff9e', true);
             this.player.addTorpedoCharge(12);
           } else {
             this._damagePlayer();
@@ -871,7 +1209,7 @@ class PhoenixStarfleetGame {
       }
     }
 
-    // 3. Boss Mothership update (slow ~9.7s epic descent + serpentine mini-fighter battalions!)
+    // 3. Boss Mothership update (slow ~9.7s epic descent + serpentine battalions + Round 3+ Superlaser!)
     if (this.boss && this.boss.alive) {
       this.boss.update(
         dt,
@@ -900,12 +1238,41 @@ class PhoenixStarfleetGame {
         },
         (rx, ry, col, cnt) => this._spawnExplosion(rx, ry, col, cnt, 70),
         () => {
-          // Boss reached combat position -> battle begins!
           sound.setMusicMode('boss');
           this.shake = 7;
           this.floatingTexts.push(new FloatingText(this.boss.x, this.boss.y + 165, 'PHASE 1: SCHILDE DURCHBRECHEN!', '#4be4ff', 17));
+        },
+        {
+          onCharge: () => {
+            sound.playSuperlaserCharge();
+            this.floatingTexts.push(new FloatingText(this.boss.x, this.boss.y + 165, '⚠ SUPERLASER LÄDT! AUSWEICHEN!', '#ff5e6c', 18));
+          },
+          onFire: () => {
+            sound.playSuperlaserFire();
+            this.shake = Math.max(this.shake, 12);
+          },
+          onSurvived: () => {
+            this._unlockMedal('superlaser_dodger');
+          },
         }
       );
+
+      // Boss Superlaser Beam Collision Check
+      if (
+        this.boss.hasSuperlaser &&
+        this.boss.superlaser.state === 'firing' &&
+        this.player.alive &&
+        this.player.y > this.boss.y + 68 &&
+        Math.abs(this.player.x - this.boss.x) < this.boss.superlaser.width * 0.5 + this.player.width * 0.24
+      ) {
+        if (this.player.shieldActive) {
+          sound.playShieldDeflect();
+          this._spawnHitSparks(this.player.x, this.player.y - 24, '#4be4ff', 4);
+        } else {
+          this.boss.superlaser.hitPlayer = true;
+          this._damagePlayer();
+        }
+      }
     }
 
     // 3b. Cinematic 4.2s Boss Mothership Breakup FX!
@@ -938,6 +1305,21 @@ class PhoenixStarfleetGame {
       if (p.isPlayer) {
         this._checkPlayerProjectileHits(p);
       } else if (this.player.alive) {
+        // Wingman Escort Shuttles can intercept enemy fire!
+        let interceptedByWingman = false;
+        for (const w of this.player.wingmen) {
+          if (w.alive && Math.hypot(p.x - w.x, p.y - w.y) < 20 + p.radius) {
+            p.alive = false;
+            w.alive = false;
+            interceptedByWingman = true;
+            sound.playExplosion('small');
+            this._spawnExplosion(w.x, w.y, '#c47bff', 16, 40);
+            this.floatingTexts.push(new FloatingText(w.x, w.y - 16, 'SHUTTLE ABGEFANGEN!', '#c47bff', 12));
+            break;
+          }
+        }
+        if (interceptedByWingman) continue;
+
         const dist = Math.hypot(p.x - this.player.x, p.y - this.player.y);
         if (this.player.shieldActive && dist < 56) {
           p.alive = false;
@@ -975,19 +1357,43 @@ class PhoenixStarfleetGame {
     this.shockwaves = this.shockwaves.filter((sw) => sw.life > 0);
     this.floatingTexts = this.floatingTexts.filter((ft) => ft.life > 0);
 
-    // 7. Wave completion check
-    const waveCleared = def.type === 'boss'
+    // 7. Wave completion check (Campaign 12 Sectors OR Boss-Rush!)
+    const waveCleared = this.bossRush
       ? (!this.boss || !this.boss.alive)
-      : this.enemies.length === 0;
+      : def.type === 'boss'
+        ? (!this.boss || !this.boss.alive)
+        : this.enemies.length === 0;
 
     if (waveCleared && this.player.lives > 0) {
       if (this.nextWaveTimer <= 0) {
-        this.nextWaveTimer = 1.85;
+        this.nextWaveTimer = 1.95;
       } else {
         this.nextWaveTimer -= dt;
         if (this.nextWaveTimer <= 0) {
+          if (this.bossRush) {
+            this.bossRushIndex += 1;
+            if (this.bossRushIndex >= BOSS_ROSTER.length) {
+              this._addScore(15000, GAME_WIDTH / 2, 380, '#ffd86b');
+              this._unlockMedal('boss_rush_hero');
+              this._triggerGameOver(true);
+              return;
+            }
+            // Brief tactical recharge between Boss-Rush fights!
+            this.player.shieldCooldownTimer = 0;
+            this.player.addTorpedoCharge(50);
+            if ((this.bossRushIndex === 3 || this.bossRushIndex === 6) && this.player.lives < 6) {
+              this.player.lives += 1;
+              this.floatingTexts.push(new FloatingText(GAME_WIDTH / 2, 420, '+1 BONUS-SCHIFF!', '#4dff9e', 18));
+            }
+            this._startBossRushStage();
+            return;
+          }
+
           this.waveIndex += 1;
           if (this.waveIndex >= sectorWaves.length) {
+            if (this.sector === TOTAL_CAMPAIGN_SECTORS) {
+              this._unlockMedal('sector_12_clear');
+            }
             if (this.sector % SECTORS_PER_ROUND === 0) {
               this.startWormhole();
               return;
@@ -1004,6 +1410,51 @@ class PhoenixStarfleetGame {
   }
 
   _checkPlayerProjectileHits(p) {
+    // 0a. Golden Treasure Convoy check!
+    if (this.treasureConvoy && this.treasureConvoy.alive) {
+      const c = this.treasureConvoy;
+      if (Math.abs(p.x - c.x) < c.width * 0.52 + p.radius && Math.abs(p.y - c.y) < c.height * 0.55 + p.radius) {
+        p.alive = false;
+        const res = c.takeDamage(p.damage);
+        if (res === 'killed') {
+          this._registerKill();
+          this.credits += 150;
+          sound.playExplosion('medium');
+          this._spawnExplosion(c.x, c.y, '#ffd86b', 42, 95);
+          this.shake = Math.max(this.shake, 8);
+          this._addScore(c.score, c.x, c.y, '#ffd86b', true);
+          this.floatingTexts.push(new FloatingText(c.x, c.y - 26, 'SCHATZSCHIFF ZERSTÖRT! +150 CR', '#ffd86b', 16));
+          this._unlockMedal('treasure_hunter');
+          // Guaranteed twin rare power-ups!
+          this.powerUps.push(new PowerUp(c.x - 26, c.y, POWERUP_TYPES.wingman));
+          this.powerUps.push(new PowerUp(c.x + 26, c.y, this.player.weaponLevel < 4 ? POWERUP_TYPES.phaser : POWERUP_TYPES.torpedo));
+        } else {
+          sound.playHit();
+          this._spawnHitSparks(p.x, p.y, '#ffd86b', 7);
+        }
+        return;
+      }
+    }
+
+    // 0b. Combat Asteroids check (Asteroid-Belt waves!)
+    for (const ast of this.combatAsteroids) {
+      if (!ast.alive) continue;
+      if (Math.hypot(p.x - ast.x, p.y - ast.y) < ast.radius + p.radius) {
+        p.alive = false;
+        const res = ast.takeDamage(p.damage);
+        if (res === 'killed') {
+          sound.playExplosion('small');
+          this._spawnExplosion(ast.x, ast.y, '#72f4ff', 18, 48);
+          this._addScore(120, ast.x, ast.y, '#72f4ff', true);
+          this.player.addTorpedoCharge(5);
+        } else {
+          sound.playHit();
+          this._spawnHitSparks(p.x, p.y, '#d8d0c4', 5);
+        }
+        return;
+      }
+    }
+
     // Check regular enemies first
     for (const e of this.enemies) {
       if (!e.alive) continue;
@@ -1014,11 +1465,11 @@ class PhoenixStarfleetGame {
         p.alive = false;
         const res = e.takeDamage(p.damage);
         if (res === 'killed') {
-          this.kills += 1;
+          this._registerKill();
           sound.playExplosion(e.maxHp >= 8 ? 'medium' : 'small');
           this._spawnExplosion(e.x, e.y, e.cfg.shotColor, e.maxHp >= 8 ? 30 : 20, e.maxHp >= 8 ? 64 : 46);
           this.shake = Math.max(this.shake, e.maxHp >= 8 ? 6 : 2.5);
-          this._addScore(e.cfg.score * this.sector, e.x, e.y);
+          this._addScore(e.cfg.score * Math.min(4, this.sector), e.x, e.y, '#9ff5ff', true);
           this.player.addTorpedoCharge(e.maxHp >= 8 ? 16 : 9);
           this._maybeDropPowerUp(e.x, e.y, e.cfg.dropChance);
         } else if (res === 'shield') {
@@ -1200,8 +1651,11 @@ class PhoenixStarfleetGame {
       this.projectiles = this.projectiles.filter((pr) => pr.isPlayer);
       sound.playExplosion('boss');
       this.shake = 10;
-      this._addScore(boss.cfg.score * this.sector, boss.x, boss.y, '#ffd86b');
-      this.floatingTexts.push(new FloatingText(boss.x, boss.y - 45, 'KERNKRITISCH!', '#ffae42', 20));
+      this.credits += 150;
+      this._addScore(boss.cfg.score * Math.min(4, this.sector), boss.x, boss.y, '#ffd86b');
+      this.floatingTexts.push(new FloatingText(boss.x, boss.y - 45, 'KERNKRITISCH! +150 CR', '#ffae42', 20));
+      this._unlockMedal('first_boss');
+      if (boss.cfg.id === 'boss_hegemony_dreadnought') this._unlockMedal('hegemony_slayer');
     }
   }
 
@@ -1221,8 +1675,11 @@ class PhoenixStarfleetGame {
     } else if (type === 'torpedo') {
       this.player.addTorpedoCharge(55);
       this.floatingTexts.push(new FloatingText(this.player.x, this.player.y - 46, '+PHOTON-ENERGIE!', '#ffae42', 16));
+    } else if (type === 'wingman') {
+      this.player.activateWingmen(20);
+      this.floatingTexts.push(new FloatingText(this.player.x, this.player.y - 46, 'FLÜGELMANN-SHUTTLES!', '#c47bff', 16));
     } else if (type === 'life') {
-      this.player.lives = Math.min(5, this.player.lives + 1);
+      this.player.lives = Math.min(6, this.player.lives + 1);
       this.floatingTexts.push(new FloatingText(this.player.x, this.player.y - 46, '+1 RAUMSCHIFF!', '#ff6685', 16));
     }
   }
@@ -1235,7 +1692,11 @@ class PhoenixStarfleetGame {
   _updateHud() {
     this.elScore.textContent = String(this.score).padStart(6, '0');
     this.elHighscore.textContent = String(this.highscore).padStart(6, '0');
-    this.elWave.textContent = this.wormhole ? 'WARP' : `${this.sector} – ${this.waveIndex + 1}`;
+    this.elWave.textContent = this.wormhole
+      ? 'WARP'
+      : this.bossRush
+        ? `BR ${this.bossRushIndex + 1}/${BOSS_ROSTER.length}`
+        : `${this.sector} – ${this.waveIndex + 1}`;
 
     if (!this.player) return;
 
