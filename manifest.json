@@ -1,0 +1,23 @@
+{
+  "name": "PHOENIX: STARFLEET HD",
+  "short_name": "Phoenix HD",
+  "description": "HD-Arcade-Weltraumshooter im Starfleet-Stil inspiriert vom Klassiker Phoenix.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#020510",
+  "theme_color": "#040a1a",
+  "icons": [
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

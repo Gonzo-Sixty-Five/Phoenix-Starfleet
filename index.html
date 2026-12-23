@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Phoenix HD" />
+  <meta name="theme-color" content="#02040b" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <title>PHOENIX: STARFLEET HD v3.5</title>
+  <link rel="stylesheet" href="style.css?v=3.5" />
+</head>
+
+<body>
+  <div id="app">
+    <div id="game-shell">
+      <!-- Top Sci-Fi Telemetry HUD -->
+      <header id="hud-top">
+        <div class="hud-block hud-left">
+          <div class="hud-pill accent-amber"></div>
+          <div class="hud-metric">
+            <span class="hud-label">PUNKTE</span>
+            <span id="hud-score" class="hud-value">000000</span>
+          </div>
+          <div class="hud-metric hide-xs">
+            <span class="hud-label">HIGHSCORE</span>
+            <span id="hud-highscore" class="hud-value accent-gold">000000</span>
+          </div>
+        </div>
+
+        <div class="hud-block hud-center">
+          <div class="hud-metric center">
+            <span class="hud-label">SEKTOR</span>
+            <span id="hud-wave" class="hud-value accent-cyan">1 – 1</span>
+          </div>
+        </div>
+
+        <div class="hud-block hud-right">
+          <div class="hud-metric">
+            <span class="hud-label">SCHIFFE</span>
+            <div id="hud-lives" class="lives-row"></div>
+          </div>
+          <div class="hud-actions">
+            <span id="pad-badge" class="pad-badge hidden" title="Bluetooth-Controller aktiv">PAD</span>
+            <button id="btn-autofire" class="hud-btn active" title="Automatisches Feuer umschalten (Q)">AUTO</button>
+            <button id="btn-music" class="hud-btn active" title="Musik an/aus (B)">BGM</button>
+            <button id="btn-mute" class="hud-btn" title="Soundeffekte an/aus (M)">SFX</button>
+            <button id="btn-pause" class="hud-btn" title="Pause (P)">II</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main HD Canvas Viewport -->
+      <div id="viewport">
+        <canvas id="game-canvas" width="900" height="1040"></canvas>
+
+        <!-- Ergonomic Floating Touch / Quick-Action Buttons -->
+        <div id="touch-controls" class="touch-controls">
+          <button id="touch-shield" class="action-fab shield-fab ready" type="button" aria-label="Deflektorschild">
+            <span class="fab-icon">◈</span>
+            <span class="fab-label">SCHILD</span>
+          </button>
+          <button id="touch-torpedo" class="action-fab torpedo-fab" type="button" aria-label="Photon-Salve">
+            <span class="fab-icon">✦</span>
+            <span class="fab-label">PHOTON</span>
+          </button>
+        </div>
+
+        <!-- Bottom Tactical Bar inside viewport -->
+        <div id="hud-bottom">
+          <div class="bar-group">
+            <span class="bar-label">DEFLEKTORSCHILD <kbd>SHIFT</kbd></span>
+            <div class="bar-track">
+              <div id="shield-bar" class="bar-fill shield-fill"></div>
+            </div>
+            <span id="shield-status" class="bar-status">BEREIT</span>
+          </div>
+
+          <div class="bar-group weapon-group">
+            <span class="bar-label">PHASER</span>
+            <div id="weapon-pips" class="pip-row"></div>
+          </div>
+
+          <div class="bar-group">
+            <span class="bar-label">PHOTON-SALVE <kbd>F</kbd></span>
+            <div class="bar-track">
+              <div id="torpedo-bar" class="bar-fill torpedo-fill"></div>
+            </div>
+            <span id="torpedo-status" class="bar-status">0%</span>
+          </div>
+        </div>
+
+        <!-- Boss Health Overlay -->
+        <div id="boss-hud" class="hidden">
+          <div class="boss-title-row">
+            <span id="boss-badge" class="boss-badge">ALARM // MUTTERSCHIFF</span>
+            <span id="boss-name">PHOENIX DREADNOUGHT</span>
+          </div>
+          <div class="boss-bar-track">
+            <div id="boss-core-bar" class="boss-core-fill"></div>
+          </div>
+        </div>
+
+        <!-- Title & Ship Selection Overlay -->
+        <div id="overlay-title" class="overlay">
+          <div class="title-panel">
+            <div class="title-eyebrow">STARFLEET HD EDITION // v3.5</div>
+            <button id="audio-hint" type="button" class="audio-hint hidden">♪ TIPPEN FÜR STARTMUSIK</button>
+            <h1 class="game-title">PHOENIX <span>STARFLEET</span></h1>
+            <p class="game-subtitle">
+              Verteidige den Sektor gegen fremde Flottenverbände und durchbreche den Schildgürtel des
+              Phoenix-Mutterschiffs.
+            </p>
+
+            <div class="section-heading">WÄHLE DEIN RAUMSCHIFF</div>
+            <div id="ship-selector" class="ship-grid"></div>
+
+            <div class="difficulty-row">
+              <span class="diff-label">SCHWIERIGKEIT</span>
+              <div id="difficulty-selector" class="diff-pills"></div>
+            </div>
+
+            <div class="difficulty-row start-sector-row">
+              <span class="diff-label">START</span>
+              <div id="sector-selector" class="diff-pills sector-pills"></div>
+            </div>
+
+            <div class="controls-legend">
+              <div><kbd>TOUCH</kbd> Finger ziehen · Doppeltipp = Schild</div>
+              <div><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> Steuern</div>
+              <div><kbd>SHIFT</kbd> Schild · <kbd>F</kbd> Photon-Salve</div>
+              <div><kbd>GAMEPAD</kbd> Bluetooth-Controller bereit</div>
+            </div>
+
+            <button id="btn-start" class="primary-cta">MISSION STARTEN</button>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="overlay-pause" class="overlay hidden">
+          <div class="modal-panel">
+            <div class="title-eyebrow">SYSTEM PAUSIERT</div>
+            <h2>PAUSE</h2>
+            <p>Drücke <kbd>P</kbd> oder tippe unten, um das Gefecht fortzusetzen.</p>
+            <div class="modal-actions">
+              <button id="btn-resume" class="primary-cta">WEITERSPIELEN</button>
+              <button id="btn-quit" class="secondary-cta">HAUPTMENÜ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="overlay-gameover" class="overlay hidden">
+          <div class="modal-panel">
+            <div class="title-eyebrow danger">SCHIFF VERLOREN</div>
+            <h2 class="danger-text">GAME OVER</h2>
+            <div class="summary-stats">
+              <div class="stat-box">
+                <span class="stat-label">ENDPUNKTZAHL</span>
+                <span id="go-score" class="stat-num">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">ERREICHTER SEKTOR</span>
+                <span id="go-wave" class="stat-num">1 – 1</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">ABSCHÜSSE</span>
+                <span id="go-kills" class="stat-num">0</span>
+              </div>
+            </div>
+            <div id="go-newhigh" class="newhigh-banner hidden">NEUER HIGHSCORE!</div>
+            <div class="modal-actions">
+              <button id="btn-retry" class="primary-cta">NOCHMAL FLIEGEN</button>
+              <button id="btn-menu" class="secondary-cta">SCHIFF WECHSELN</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js?v=3.5"></script>
+</body>
+
+</html>
