@@ -10,13 +10,13 @@ import {
   getBossForSector,
   POWERUP_TYPES,
   HANGAR_UPGRADES,
-} from './config.js?v=4.2';
-import { assets } from './assets.js?v=4.2';
-import { sound } from './audio.js?v=4.2';
-import { StarfieldBackground } from './background.js?v=4.2';
-import { GamepadManager } from './gamepad.js?v=4.2';
-import { SlipstreamWormhole } from './wormhole.js?v=4.2';
-import { MedalManager, MEDAL_CATALOG } from './medals.js?v=4.2';
+} from './config.js?v=4.3';
+import { assets } from './assets.js?v=4.3';
+import { sound } from './audio.js?v=4.3';
+import { StarfieldBackground } from './background.js?v=4.3';
+import { GamepadManager } from './gamepad.js?v=4.3';
+import { SlipstreamWormhole } from './wormhole.js?v=4.3';
+import { MedalManager, MEDAL_CATALOG } from './medals.js?v=4.3';
 import {
   Player,
   Enemy,
@@ -29,8 +29,8 @@ import {
   FloatingText,
   PlayerDestructionFX,
   BossDestructionFX,
-} from './entities.js?v=4.2';
-import { Renderer } from './renderer.js?v=4.2';
+} from './entities.js?v=4.3';
+import { Renderer } from './renderer.js?v=4.3';
 
 const HIGHSCORE_KEY = 'phoenix_starfleet_highscore_v1';
 const PREFS_KEY = 'phoenix_starfleet_prefs_v1';
@@ -69,15 +69,7 @@ class PhoenixStarfleetGame {
     this.elSplashHighscore = document.getElementById('splash-highscore');
     this.elMenuHighscore = document.getElementById('menu-highscore');
     this.btnSplashAudio = document.getElementById('splash-audio-btn');
-    this.btnSplashShipShowcase = document.getElementById('splash-ship-showcase');
-    this.elSplashShipImg = document.getElementById('splash-ship-img');
-    this.elSplashShipName = document.getElementById('splash-ship-name');
-    this.elSplashShipRole = document.getElementById('splash-ship-role');
-    this.elSplashMedalsText = document.getElementById('splash-medals-text');
-    this.btnSplashPlay = document.getElementById('btn-splash-play');
-    this.elSplashPlaySub = document.getElementById('splash-play-sub');
-    this.btnOpenMenu = document.getElementById('btn-open-menu');
-    this.btnSplashBossRush = document.getElementById('btn-splash-bossrush');
+    this.elSplashArtStage = document.getElementById('splash-art-stage');
     this.btnMenuBack = document.getElementById('btn-menu-back');
 
     this.elSpotlightImg = document.getElementById('spotlight-img');
@@ -349,12 +341,7 @@ class PhoenixStarfleetGame {
     const ship = PLAYER_SHIPS[this.selectedShipId] || PLAYER_SHIPS.vanguard;
     const diff = DIFFICULTY_MODES[this.difficultyId] || DIFFICULTY_MODES.normal;
 
-    // 1. Splash Hero Ship Showcase
-    if (this.elSplashShipImg) this.elSplashShipImg.src = ship.sprite;
-    if (this.elSplashShipName) this.elSplashShipName.textContent = ship.name;
-    if (this.elSplashShipRole) this.elSplashShipRole.textContent = `${ship.role} · Tippen zum Wechseln`;
-
-    // 2. Fleet Tab Spotlight Card
+    // 1. Fleet Tab Spotlight Card
     if (this.elSpotlightImg) this.elSpotlightImg.src = ship.sprite;
     if (this.elSpotlightName) this.elSpotlightName.textContent = ship.name;
     if (this.elSpotlightRole) this.elSpotlightRole.textContent = ship.role;
@@ -363,7 +350,7 @@ class PhoenixStarfleetGame {
     if (this.elSpotFire) this.elSpotFire.style.width = `${ship.stats.firepower}%`;
     if (this.elSpotShield) this.elSpotShield.style.width = `${ship.stats.shield}%`;
 
-    // 3. Active Mission Label & Preview Card
+    // 2. Active Mission Label & Preview Card
     let missionLabel = `Sektor ${this.startOption}`;
     let previewHtml = '';
     if (this.startOption === 'warp') {
@@ -381,7 +368,6 @@ class PhoenixStarfleetGame {
     }
 
     if (this.elMissionPreview) this.elMissionPreview.innerHTML = previewHtml;
-    if (this.elSplashPlaySub) this.elSplashPlaySub.textContent = `${missionLabel} · ${diff.label}`;
     if (this.elMenuLoadoutText) this.elMenuLoadoutText.textContent = `${ship.name} · ${missionLabel} · ${diff.label}`;
   }
 
@@ -399,7 +385,6 @@ class PhoenixStarfleetGame {
   _refreshMedalCounter() {
     const label = `${this.medals.count}/${this.medals.total}`;
     if (this.elMedalsCount) this.elMedalsCount.textContent = label;
-    if (this.elSplashMedalsText) this.elSplashMedalsText.textContent = `🏅 ${label} ORDEN`;
     if (this.elMedalsProgLabel) this.elMedalsProgLabel.textContent = `${this.medals.count} / ${this.medals.total}`;
     if (this.elMedalsProgFill) {
       this.elMedalsProgFill.style.width = `${Math.round((this.medals.count / Math.max(1, this.medals.total)) * 100)}%`;
@@ -484,7 +469,12 @@ class PhoenixStarfleetGame {
         this._toggleAutoFire();
       }
       if (e.code === 'Enter' && this.mode === 'title') {
-        this.startNewGame();
+        if (this.overlaySplash && !this.overlaySplash.classList.contains('hidden')) {
+          sound.playHit();
+          this.openMainMenu('fleet');
+        } else {
+          this.startNewGame();
+        }
       }
     });
 
@@ -500,31 +490,11 @@ class PhoenixStarfleetGame {
       sound.unlock();
       this.startNewGame();
     });
-    if (this.btnSplashPlay) {
-      this.btnSplashPlay.addEventListener('click', () => {
+    if (this.elSplashArtStage) {
+      this.elSplashArtStage.addEventListener('click', () => {
         sound.unlock();
-        this.startNewGame();
-      });
-    }
-    if (this.btnOpenMenu) {
-      this.btnOpenMenu.addEventListener('click', () => {
-        sound.unlock();
-        sound.playHit();
+        sound.playPowerUp();
         this.openMainMenu('fleet');
-      });
-    }
-    if (this.btnSplashShipShowcase) {
-      this.btnSplashShipShowcase.addEventListener('click', () => {
-        sound.unlock();
-        sound.playHit();
-        this.openMainMenu('fleet');
-      });
-    }
-    if (this.btnSplashBossRush) {
-      this.btnSplashBossRush.addEventListener('click', () => {
-        sound.unlock();
-        this._selectStartOption('bossrush');
-        this.startNewGame();
       });
     }
     if (this.btnMenuBack) {
@@ -534,7 +504,8 @@ class PhoenixStarfleetGame {
       });
     }
     if (this.btnSplashAudio) {
-      this.btnSplashAudio.addEventListener('click', () => {
+      this.btnSplashAudio.addEventListener('click', (e) => {
+        e.stopPropagation();
         sound.unlock();
         this._toggleMusic();
       });
@@ -1149,7 +1120,12 @@ class PhoenixStarfleetGame {
     if (pad.connected) {
       if (this.mode === 'title' && pad.startPressed) {
         sound.unlock();
-        this.startNewGame();
+        if (this.overlaySplash && !this.overlaySplash.classList.contains('hidden')) {
+          sound.playPowerUp();
+          this.openMainMenu('fleet');
+        } else {
+          this.startNewGame();
+        }
       } else if (this.mode === 'gameover' && pad.startPressed) {
         sound.unlock();
         this.startNewGame();

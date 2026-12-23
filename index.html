@@ -11,8 +11,8 @@
   <meta name="theme-color" content="#02040b" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-  <title>PHOENIX: STARFLEET HD v4.2</title>
-  <link rel="stylesheet" href="style.css?v=4.2" />
+  <title>PHOENIX: STARFLEET HD v4.3</title>
+  <link rel="stylesheet" href="style.css?v=4.3" />
 </head>
 
 <body>
@@ -105,77 +105,46 @@
           </div>
         </div>
 
-        <!-- APP-STORE SCREEN 1: Cinematic Fullscreen Splash / Startbildschirm -->
+        <!-- APP-STORE SCREEN 1: Full-Bleed Key-Art Startbildschirm (v4.3) -->
         <div id="overlay-splash" class="overlay splash-overlay">
+          <div class="splash-bg-blur" aria-hidden="true"></div>
           <div class="splash-screen">
             <div class="splash-topbar">
               <div class="splash-chip">
                 <span class="chip-dot"></span>
-                <span>BESTLEISTUNG</span>
+                <span>HIGHSCORE</span>
                 <strong id="splash-highscore">000000</strong>
               </div>
               <div class="splash-top-right">
-                <span class="version-chip">v4.2</span>
+                <span class="version-chip">v4.3</span>
                 <button id="splash-audio-btn" type="button" class="icon-circle-btn" title="Musik an/aus">♪</button>
               </div>
             </div>
 
-            <div class="splash-center">
-              <div class="splash-eyebrow">STARFLEET COMMAND // HD EDITION</div>
-              <h1 class="splash-logo">
-                <span class="logo-top">PHOENIX</span>
-                <span class="logo-sub">STARFLEET</span>
-              </h1>
-              <button id="audio-hint" type="button" class="audio-hint hidden">♪ TIPPEN FÜR STARTMUSIK</button>
+            <button id="audio-hint" type="button" class="audio-hint splash-audio-hint hidden">♪ TIPPEN FÜR STARTMUSIK</button>
 
-              <!-- Floating Holographic Hero Flagship Showcase -->
-              <button id="splash-ship-showcase" type="button" class="hero-showcase" title="Flotte & Schiff wechseln">
-                <div class="hero-ring hero-ring-outer"></div>
-                <div class="hero-ring hero-ring-inner"></div>
-                <div class="hero-glow"></div>
-                <img id="splash-ship-img" src="assets/ships/player_vanguard_cruiser.png" alt="Flaggschiff" />
-                <div class="hero-ship-caption">
-                  <strong id="splash-ship-name">Vanguard-Klasse</strong>
-                  <span id="splash-ship-role">Forschungskreuzer · Tippen zum Wechseln</span>
-                </div>
-              </button>
-
-              <div class="splash-meta-strip">
-                <span>55 HD-SCHIFFE</span>
-                <span class="meta-sep">·</span>
-                <span>12 SEKTOREN</span>
-                <span class="meta-sep">·</span>
-                <span id="splash-medals-text">🏅 0/10 ORDEN</span>
-              </div>
-            </div>
-
-            <div class="splash-actions">
-              <button id="btn-splash-play" type="button" class="app-play-cta">
-                <span class="play-cta-main">▶ &nbsp;SPIELEN</span>
-                <span id="splash-play-sub" class="play-cta-sub">Sektor 1 · Arcade</span>
-              </button>
-              <div class="splash-secondary-row">
-                <button id="btn-open-menu" type="button" class="glass-btn">
-                  <span class="gbtn-icon">☰</span>
-                  <span>MENÜ &amp; FLOTTE</span>
-                </button>
-                <button id="btn-splash-bossrush" type="button" class="glass-btn glass-btn-boss">
-                  <span class="gbtn-icon">⚔</span>
-                  <span>BOSS-RUSH</span>
-                </button>
+            <div id="splash-art-stage" class="splash-art-stage" role="button" tabindex="0" aria-label="Spiel starten und Menü öffnen">
+              <img class="splash-keyart-img" src="assets/splash_keyart.jpg" alt="Phoenix Starfleet" />
+              <!-- Precision interactive pulsing glow aligned right over the artwork's golden START button -->
+              <div class="splash-start-hotspot" aria-hidden="true">
+                <span class="hotspot-pulse"></span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- APP-STORE SCREEN 2: Tabbed Flotten-Kommando Main Menu -->
+        <!-- APP-STORE SCREEN 2: Matching Gold-Beveled & Cyan-Tech Flotten-Kommando Menu -->
         <div id="overlay-menu" class="overlay menu-overlay hidden">
+          <div class="menu-bg-art" aria-hidden="true"></div>
           <div class="menu-shell">
             <div class="menu-header">
-              <button id="btn-menu-back" type="button" class="nav-back-btn">‹ START</button>
+              <button id="btn-menu-back" type="button" class="nav-back-btn">‹ COVER</button>
               <div class="menu-header-title">
-                <span class="menu-eyebrow">STARFLEET HD // v4.2</span>
-                <h2>FLOTTEN-KOMMANDO</h2>
+                <div class="menu-brand-lockup">
+                  <span class="brand-phoenix">PHOENIX</span>
+                  <span class="brand-starfleet">STARFLEET</span>
+                </div>
+                <span class="menu-eyebrow">FLOTTEN-KOMMANDO // v4.3</span>
               </div>
               <div class="menu-score-pill">
                 <span>🏆</span>
@@ -272,13 +241,15 @@
               </section>
             </div>
 
-            <!-- Pinned App-Store Bottom Launch Bar -->
+            <!-- Pinned App-Store Bottom Launch Bar (Gold-Beveled Cyan-Tech START Button!) -->
             <div class="menu-footer">
               <div class="loadout-summary">
-                <span class="loadout-label">AKTIVES LOADOUT</span>
+                <span class="loadout-label">BEREIT ZUM START</span>
                 <strong id="menu-loadout-text">Vanguard-Klasse · Sektor 1 · Arcade</strong>
               </div>
-              <button id="btn-start" type="button" class="primary-cta menu-launch-btn">▶ STARTEN</button>
+              <button id="btn-start" type="button" class="bevel-start-btn menu-launch-btn">
+                <span class="bevel-btn-inner">START</span>
+              </button>
             </div>
           </div>
         </div>
@@ -345,7 +316,7 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=4.2"></script>
+  <script type="module" src="src/main.js?v=4.3"></script>
 </body>
 
 </html>

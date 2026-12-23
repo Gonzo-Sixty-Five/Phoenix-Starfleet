@@ -1,4 +1,4 @@
-import { GAME_WIDTH, GAME_HEIGHT, PLAYFIELD_BOTTOM } from './config.js?v=4.2';
+import { GAME_WIDTH, GAME_HEIGHT, PLAYFIELD_BOTTOM } from './config.js?v=4.3';
 
 // ============================================================================
 // TOP-DOWN HD QUANTUM SLIPSTREAM / WARP CONDUIT INTERMISSION LEVEL (v3.5)

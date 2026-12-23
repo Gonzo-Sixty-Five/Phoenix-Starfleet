@@ -1,5 +1,5 @@
-import { GAME_WIDTH, GAME_HEIGHT } from './config.js?v=4.2';
-import { PlanetAtlas } from './planets.js?v=4.2';
+import { GAME_WIDTH, GAME_HEIGHT } from './config.js?v=4.3';
+import { PlanetAtlas } from './planets.js?v=4.3';
 
 const SECTOR_THEMES = [
   {
