@@ -1,4 +1,4 @@
-# PHOENIX: STARFLEET HD v4.1
+# PHOENIX: STARFLEET HD v4.2
 
 Retina-HD-Arcade-Shoot-'em-Up inspiriert vom 1980er-Klassiker *Phoenix* – mit **12 Kampagnen-Sektoren**, 55 handgefertigten HD-Raumschiffen (6 Spieler-Klassen, 42 Gegner-Klassen, 7 einzigartige Mutterschiffe mit Superlaser ab Sektor 7), Top-Down-HD-Quantum-Slipstream-Level, Sternenflotten-Trockendock-Hangar, Boss-Rush-Modus, Kombo-System, Flügelmann-Shuttles, Schatzschiff-Konvois, Medaillen-Spind, 6 realistischen 3D-Planeten, eigenem Orchester-Soundtrack sowie Vollbild-PWA-Unterstützung für **iPhone & iPad**.
 

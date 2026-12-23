@@ -7,15 +7,16 @@ import {
   BOSS_ROSTER,
   DIFFICULTY_MODES,
   getWavesForSector,
+  getBossForSector,
   POWERUP_TYPES,
   HANGAR_UPGRADES,
-} from './config.js?v=4.1';
-import { assets } from './assets.js?v=4.1';
-import { sound } from './audio.js?v=4.1';
-import { StarfieldBackground } from './background.js?v=4.1';
-import { GamepadManager } from './gamepad.js?v=4.1';
-import { SlipstreamWormhole } from './wormhole.js?v=4.1';
-import { MedalManager, MEDAL_CATALOG } from './medals.js?v=4.1';
+} from './config.js?v=4.2';
+import { assets } from './assets.js?v=4.2';
+import { sound } from './audio.js?v=4.2';
+import { StarfieldBackground } from './background.js?v=4.2';
+import { GamepadManager } from './gamepad.js?v=4.2';
+import { SlipstreamWormhole } from './wormhole.js?v=4.2';
+import { MedalManager, MEDAL_CATALOG } from './medals.js?v=4.2';
 import {
   Player,
   Enemy,
@@ -28,10 +29,11 @@ import {
   FloatingText,
   PlayerDestructionFX,
   BossDestructionFX,
-} from './entities.js?v=4.1';
-import { Renderer } from './renderer.js?v=4.1';
+} from './entities.js?v=4.2';
+import { Renderer } from './renderer.js?v=4.2';
 
 const HIGHSCORE_KEY = 'phoenix_starfleet_highscore_v1';
+const PREFS_KEY = 'phoenix_starfleet_prefs_v1';
 
 class PhoenixStarfleetGame {
   constructor() {
@@ -41,6 +43,7 @@ class PhoenixStarfleetGame {
     this.gamepad = new GamepadManager();
 
     // DOM elements
+    this.gameShell = document.getElementById('game-shell');
     this.elScore = document.getElementById('hud-score');
     this.elHighscore = document.getElementById('hud-highscore');
     this.elWave = document.getElementById('hud-wave');
@@ -56,19 +59,50 @@ class PhoenixStarfleetGame {
     this.elBossCoreBar = document.getElementById('boss-core-bar');
     this.elAudioHint = document.getElementById('audio-hint');
 
-    this.overlayTitle = document.getElementById('overlay-title');
+    // App-Store Screen 1 (Splash) & Screen 2 (Tabbed Menu) DOM refs
+    this.overlaySplash = document.getElementById('overlay-splash');
+    this.overlayMenu = document.getElementById('overlay-menu');
     this.overlayPause = document.getElementById('overlay-pause');
     this.overlayGameOver = document.getElementById('overlay-gameover');
     this.overlayHangar = document.getElementById('overlay-hangar');
-    this.overlayMedals = document.getElementById('overlay-medals');
+
+    this.elSplashHighscore = document.getElementById('splash-highscore');
+    this.elMenuHighscore = document.getElementById('menu-highscore');
+    this.btnSplashAudio = document.getElementById('splash-audio-btn');
+    this.btnSplashShipShowcase = document.getElementById('splash-ship-showcase');
+    this.elSplashShipImg = document.getElementById('splash-ship-img');
+    this.elSplashShipName = document.getElementById('splash-ship-name');
+    this.elSplashShipRole = document.getElementById('splash-ship-role');
+    this.elSplashMedalsText = document.getElementById('splash-medals-text');
+    this.btnSplashPlay = document.getElementById('btn-splash-play');
+    this.elSplashPlaySub = document.getElementById('splash-play-sub');
+    this.btnOpenMenu = document.getElementById('btn-open-menu');
+    this.btnSplashBossRush = document.getElementById('btn-splash-bossrush');
+    this.btnMenuBack = document.getElementById('btn-menu-back');
+
+    this.elSpotlightImg = document.getElementById('spotlight-img');
+    this.elSpotlightName = document.getElementById('spotlight-name');
+    this.elSpotlightRole = document.getElementById('spotlight-role');
+    this.elSpotlightLives = document.getElementById('spotlight-lives');
+    this.elSpotSpeed = document.getElementById('spot-speed');
+    this.elSpotFire = document.getElementById('spot-fire');
+    this.elSpotShield = document.getElementById('spot-shield');
+    this.elMissionPreview = document.getElementById('mission-preview-card');
+    this.elMenuLoadoutText = document.getElementById('menu-loadout-text');
+    this.btnModeWarp = document.getElementById('mode-card-warp');
+    this.btnModeBossRush = document.getElementById('mode-card-bossrush');
+    this.elMedalsProgLabel = document.getElementById('medals-progress-label');
+    this.elMedalsProgFill = document.getElementById('medals-progress-fill');
+    this.btnMenuAutofire = document.getElementById('menu-toggle-autofire');
+    this.btnMenuMusic = document.getElementById('menu-toggle-music');
+    this.btnMenuSfx = document.getElementById('menu-toggle-sfx');
+
     this.shipSelector = document.getElementById('ship-selector');
     this.difficultySelector = document.getElementById('difficulty-selector');
     this.sectorSelector = document.getElementById('sector-selector');
     this.elHangarCredits = document.getElementById('hangar-credits');
     this.elHangarGrid = document.getElementById('hangar-grid');
     this.btnHangarContinue = document.getElementById('btn-hangar-continue');
-    this.btnMedals = document.getElementById('btn-medals');
-    this.btnMedalsClose = document.getElementById('btn-medals-close');
     this.elMedalsCount = document.getElementById('medals-count');
     this.elMedalsGrid = document.getElementById('medals-grid');
 
@@ -87,11 +121,16 @@ class PhoenixStarfleetGame {
     this.btnTouchShield = document.getElementById('touch-shield');
     this.btnTouchTorpedo = document.getElementById('touch-torpedo');
 
-    // Game state
+    // Game state + load saved favorite ship & difficulty
     this.mode = 'title'; // title | playing | paused | hangar | gameover
-    this.selectedShipId = 'vanguard';
-    this.difficultyId = 'normal';
+    let savedPrefs = {};
+    try {
+      savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {};
+    } catch (_) {}
+    this.selectedShipId = PLAYER_SHIPS[savedPrefs.shipId] ? savedPrefs.shipId : 'vanguard';
+    this.difficultyId = DIFFICULTY_MODES[savedPrefs.difficultyId] ? savedPrefs.difficultyId : 'normal';
     this.startOption = '1'; // '1'..'12' | 'warp' | 'bossrush'
+    this.activeMenuTab = 'fleet';
     this.bossRush = false;
     this.bossRushIndex = 0;
     this.autoFire = true;
@@ -161,6 +200,8 @@ class PhoenixStarfleetGame {
     this._buildDifficultySelector();
     this._buildSectorSelector();
     this._bindEvents();
+    this._syncLoadoutUI();
+    this._renderMedalsGrid();
     this._updateStaticHud();
 
     this.lastTime = performance.now();
@@ -200,9 +241,11 @@ class PhoenixStarfleetGame {
         sound.unlock();
         sound.playHit();
         this.selectedShipId = ship.id;
+        this._savePrefs();
         this.shipSelector.querySelectorAll('.ship-card').forEach((el) => {
           el.classList.toggle('selected', el.dataset.shipId === ship.id);
         });
+        this._syncLoadoutUI();
       });
       this.shipSelector.appendChild(card);
     });
@@ -220,9 +263,11 @@ class PhoenixStarfleetGame {
         sound.unlock();
         sound.playHit();
         this.difficultyId = mode.id;
+        this._savePrefs();
         this.difficultySelector.querySelectorAll('.diff-pill').forEach((el) => {
           el.classList.toggle('selected', el.dataset.diffId === mode.id);
         });
+        this._syncLoadoutUI();
       });
       this.difficultySelector.appendChild(btn);
     });
@@ -231,45 +276,138 @@ class PhoenixStarfleetGame {
   _buildSectorSelector() {
     if (!this.sectorSelector) return;
     this.sectorSelector.innerHTML = '';
-    const options = [];
-    for (let s = 1; s <= TOTAL_CAMPAIGN_SECTORS; s++) {
-      options.push({
-        id: String(s),
-        label: s === 6 ? 'S6★' : s === 12 ? 'S12★' : `S${s}`,
-        title: `Sektor ${s}${s >= 7 ? ' (Boss-Superlaser!)' : ''}`,
-      });
-    }
-    options.push({ id: 'warp', label: '⚡ SLIPSTREAM', title: 'Direktstart ins Quantum-Slipstream-Level!', extraClass: 'warp-pill' });
-    options.push({ id: 'bossrush', label: '⚔ BOSS-RUSH', title: 'Alle 7 Mutterschiffe direkt hintereinander!', extraClass: 'bossrush-pill' });
 
-    options.forEach((opt) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `diff-pill sector-pill${opt.extraClass ? ' ' + opt.extraClass : ''}${opt.id === this.startOption ? ' selected' : ''}`;
-      btn.dataset.startId = opt.id;
-      btn.textContent = opt.label;
-      btn.title = opt.title;
+    // Organize all 12 Sectors cleanly into 4 Große Runden (3 sectors each)
+    const roundNames = [
+      'RUNDE 1 · GRENZRAUM',
+      'RUNDE 2 · TIEFER RAUM',
+      'RUNDE 3 · SUPERLASER-ZONE',
+      'RUNDE 4 · OMEGA-FINALE',
+    ];
+    for (let r = 0; r < 4; r++) {
+      const grp = document.createElement('div');
+      grp.className = 'round-group';
+      const title = document.createElement('div');
+      title.className = 'round-title';
+      title.textContent = roundNames[r];
+      const row = document.createElement('div');
+      row.className = 'round-btns';
+      for (let k = 1; k <= 3; k++) {
+        const s = r * 3 + k;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `sector-tile${String(s) === this.startOption ? ' selected' : ''}`;
+        btn.dataset.startId = String(s);
+        btn.textContent = s === 6 || s === 12 ? `S${s} ★` : `S${s}`;
+        btn.addEventListener('click', () => {
+          sound.unlock();
+          sound.playHit();
+          this._selectStartOption(String(s));
+        });
+        row.appendChild(btn);
+      }
+      grp.appendChild(title);
+      grp.appendChild(row);
+      this.sectorSelector.appendChild(grp);
+    }
+
+    // Special Mode Cards (Quantum Slipstream & Boss-Rush)
+    [this.btnModeWarp, this.btnModeBossRush].forEach((btn) => {
+      if (!btn) return;
       btn.addEventListener('click', () => {
         sound.unlock();
         sound.playHit();
-        this.startOption = opt.id;
-        this.sectorSelector.querySelectorAll('.sector-pill').forEach((el) => {
-          el.classList.toggle('selected', el.dataset.startId === opt.id);
-        });
+        this._selectStartOption(btn.dataset.startId);
       });
-      this.sectorSelector.appendChild(btn);
     });
+
     this._refreshMedalCounter();
   }
 
+  _selectStartOption(id) {
+    this.startOption = id;
+    if (this.sectorSelector) {
+      this.sectorSelector.querySelectorAll('.sector-tile').forEach((el) => {
+        el.classList.toggle('selected', el.dataset.startId === id);
+      });
+    }
+    if (this.btnModeWarp) this.btnModeWarp.classList.toggle('selected', id === 'warp');
+    if (this.btnModeBossRush) this.btnModeBossRush.classList.toggle('selected', id === 'bossrush');
+    this._syncLoadoutUI();
+  }
+
+  _savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        shipId: this.selectedShipId,
+        difficultyId: this.difficultyId,
+      }));
+    } catch (_) {}
+  }
+
+  _syncLoadoutUI() {
+    const ship = PLAYER_SHIPS[this.selectedShipId] || PLAYER_SHIPS.vanguard;
+    const diff = DIFFICULTY_MODES[this.difficultyId] || DIFFICULTY_MODES.normal;
+
+    // 1. Splash Hero Ship Showcase
+    if (this.elSplashShipImg) this.elSplashShipImg.src = ship.sprite;
+    if (this.elSplashShipName) this.elSplashShipName.textContent = ship.name;
+    if (this.elSplashShipRole) this.elSplashShipRole.textContent = `${ship.role} · Tippen zum Wechseln`;
+
+    // 2. Fleet Tab Spotlight Card
+    if (this.elSpotlightImg) this.elSpotlightImg.src = ship.sprite;
+    if (this.elSpotlightName) this.elSpotlightName.textContent = ship.name;
+    if (this.elSpotlightRole) this.elSpotlightRole.textContent = ship.role;
+    if (this.elSpotlightLives) this.elSpotlightLives.textContent = `${ship.lives + (diff.extraLives || 0)} SCHIFFE`;
+    if (this.elSpotSpeed) this.elSpotSpeed.style.width = `${ship.stats.speed}%`;
+    if (this.elSpotFire) this.elSpotFire.style.width = `${ship.stats.firepower}%`;
+    if (this.elSpotShield) this.elSpotShield.style.width = `${ship.stats.shield}%`;
+
+    // 3. Active Mission Label & Preview Card
+    let missionLabel = `Sektor ${this.startOption}`;
+    let previewHtml = '';
+    if (this.startOption === 'warp') {
+      missionLabel = 'Quantum-Slipstream';
+      previewHtml = '<strong>⚡ QUANTUM-SLIPSTREAM</strong><br/>Top-Down Hochgeschwindigkeitsflug durch den Energiekern – Asteroiden ausweichen, weiße Lichter &amp; +1 Leben sammeln, danach ins Trockendock!';
+    } else if (this.startOption === 'bossrush') {
+      missionLabel = 'Boss-Rush (7 Bosse)';
+      previewHtml = '<strong>⚔ BOSS-RUSH MARATHON</strong><br/>Stelle dich allen 7 einzigartigen Mutterschiffen direkt hintereinander mit Phaser Stufe 3 &amp; voller Kampfbereitschaft!';
+    } else {
+      const secNum = Math.max(1, Number(this.startOption) || 1);
+      const waves = getWavesForSector(secNum);
+      const boss = getBossForSector(secNum);
+      const hasSuperlaser = secNum >= 7;
+      previewHtml = `<strong>SEKTOR ${secNum} · ${waves[0].title}</strong><br/>Endgegner: ${boss.name}${hasSuperlaser ? ' · ⚠ SUPERLASER AKTIV' : ''}`;
+    }
+
+    if (this.elMissionPreview) this.elMissionPreview.innerHTML = previewHtml;
+    if (this.elSplashPlaySub) this.elSplashPlaySub.textContent = `${missionLabel} · ${diff.label}`;
+    if (this.elMenuLoadoutText) this.elMenuLoadoutText.textContent = `${ship.name} · ${missionLabel} · ${diff.label}`;
+  }
+
+  _switchMenuTab(tabName) {
+    this.activeMenuTab = tabName;
+    document.querySelectorAll('.menu-tab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    document.querySelectorAll('.menu-tab-pane').forEach((pane) => {
+      pane.classList.toggle('active', pane.id === `tab-${tabName}`);
+    });
+    if (tabName === 'medals') this._renderMedalsGrid();
+  }
+
   _refreshMedalCounter() {
-    if (this.elMedalsCount) {
-      this.elMedalsCount.textContent = `${this.medals.count}/${this.medals.total}`;
+    const label = `${this.medals.count}/${this.medals.total}`;
+    if (this.elMedalsCount) this.elMedalsCount.textContent = label;
+    if (this.elSplashMedalsText) this.elSplashMedalsText.textContent = `🏅 ${label} ORDEN`;
+    if (this.elMedalsProgLabel) this.elMedalsProgLabel.textContent = `${this.medals.count} / ${this.medals.total}`;
+    if (this.elMedalsProgFill) {
+      this.elMedalsProgFill.style.width = `${Math.round((this.medals.count / Math.max(1, this.medals.total)) * 100)}%`;
     }
   }
 
-  _openMedalsModal() {
-    if (!this.overlayMedals || !this.elMedalsGrid) return;
+  _renderMedalsGrid() {
+    if (!this.elMedalsGrid) return;
     this.elMedalsGrid.innerHTML = '';
     MEDAL_CATALOG.forEach((m) => {
       const has = this.medals.has(m.id);
@@ -284,7 +422,7 @@ class PhoenixStarfleetGame {
       `;
       this.elMedalsGrid.appendChild(card);
     });
-    this.overlayMedals.classList.remove('hidden');
+    this._refreshMedalCounter();
   }
 
   _unlockMedal(id) {
@@ -362,31 +500,78 @@ class PhoenixStarfleetGame {
       sound.unlock();
       this.startNewGame();
     });
+    if (this.btnSplashPlay) {
+      this.btnSplashPlay.addEventListener('click', () => {
+        sound.unlock();
+        this.startNewGame();
+      });
+    }
+    if (this.btnOpenMenu) {
+      this.btnOpenMenu.addEventListener('click', () => {
+        sound.unlock();
+        sound.playHit();
+        this.openMainMenu('fleet');
+      });
+    }
+    if (this.btnSplashShipShowcase) {
+      this.btnSplashShipShowcase.addEventListener('click', () => {
+        sound.unlock();
+        sound.playHit();
+        this.openMainMenu('fleet');
+      });
+    }
+    if (this.btnSplashBossRush) {
+      this.btnSplashBossRush.addEventListener('click', () => {
+        sound.unlock();
+        this._selectStartOption('bossrush');
+        this.startNewGame();
+      });
+    }
+    if (this.btnMenuBack) {
+      this.btnMenuBack.addEventListener('click', () => {
+        sound.playHit();
+        this.showTitle();
+      });
+    }
+    if (this.btnSplashAudio) {
+      this.btnSplashAudio.addEventListener('click', () => {
+        sound.unlock();
+        this._toggleMusic();
+      });
+    }
+    document.querySelectorAll('.menu-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sound.unlock();
+        sound.playHit();
+        this._switchMenuTab(btn.dataset.tab);
+      });
+    });
+    if (this.btnMenuAutofire) this.btnMenuAutofire.addEventListener('click', () => this._toggleAutoFire());
+    if (this.btnMenuMusic) {
+      this.btnMenuMusic.addEventListener('click', () => {
+        sound.unlock();
+        this._toggleMusic();
+      });
+    }
+    if (this.btnMenuSfx) {
+      this.btnMenuSfx.addEventListener('click', () => {
+        sound.unlock();
+        this._toggleMute();
+      });
+    }
+
     this.btnRetry.addEventListener('click', () => {
       sound.unlock();
       this.startNewGame();
     });
     this.btnResume.addEventListener('click', () => this.resumeGame());
     this.btnQuit.addEventListener('click', () => this.showTitle());
-    this.btnMenu.addEventListener('click', () => this.showTitle());
+    this.btnMenu.addEventListener('click', () => this.openMainMenu('fleet'));
     if (this.btnHangarContinue) {
       this.btnHangarContinue.addEventListener('click', () => {
         sound.unlock();
         sound.playHit();
         this._continueFromHangar();
-      });
-    }
-    if (this.btnMedals) {
-      this.btnMedals.addEventListener('click', () => {
-        sound.unlock();
-        sound.playHit();
-        this._openMedalsModal();
-      });
-    }
-    if (this.btnMedalsClose) {
-      this.btnMedalsClose.addEventListener('click', () => {
-        sound.playHit();
-        this.overlayMedals.classList.add('hidden');
       });
     }
     this.btnAutofire.addEventListener('click', () => this._toggleAutoFire());
@@ -468,30 +653,61 @@ class PhoenixStarfleetGame {
   _toggleAutoFire() {
     this.autoFire = !this.autoFire;
     this.btnAutofire.classList.toggle('active', this.autoFire);
+    if (this.btnMenuAutofire) {
+      this.btnMenuAutofire.textContent = `AUTO-FEUER: ${this.autoFire ? 'AN' : 'AUS'}`;
+      this.btnMenuAutofire.classList.toggle('active', this.autoFire);
+    }
   }
 
   _toggleMute() {
     const muted = sound.toggleMute();
     this.btnMute.textContent = muted ? 'AUS' : 'SFX';
     this.btnMute.classList.toggle('active', !muted);
+    if (this.btnMenuSfx) {
+      this.btnMenuSfx.textContent = `EFFEKTE: ${muted ? 'AUS' : 'AN'}`;
+      this.btnMenuSfx.classList.toggle('active', !muted);
+    }
   }
 
   _toggleMusic() {
     const muted = sound.toggleMusic();
     this.btnMusic.textContent = muted ? 'AUS' : 'BGM';
     this.btnMusic.classList.toggle('active', !muted);
+    if (this.btnSplashAudio) this.btnSplashAudio.classList.toggle('muted', muted);
+    if (this.btnMenuMusic) {
+      this.btnMenuMusic.textContent = `MUSIK: ${muted ? 'AUS' : 'AN'}`;
+      this.btnMenuMusic.classList.toggle('active', !muted);
+    }
   }
 
   showTitle() {
     this.mode = 'title';
     sound.setMusicMode('title');
-    this.overlayTitle.classList.remove('hidden');
+    if (this.gameShell) this.gameShell.classList.add('in-menu');
+    if (this.overlaySplash) this.overlaySplash.classList.remove('hidden');
+    if (this.overlayMenu) this.overlayMenu.classList.add('hidden');
     this.overlayPause.classList.add('hidden');
     this.overlayGameOver.classList.add('hidden');
     if (this.overlayHangar) this.overlayHangar.classList.add('hidden');
-    if (this.overlayMedals) this.overlayMedals.classList.add('hidden');
     this.elBossHud.classList.add('hidden');
+    this._syncLoadoutUI();
+    this._updateStaticHud();
     this._refreshMedalCounter();
+  }
+
+  openMainMenu(tab = 'fleet') {
+    this.mode = 'title';
+    sound.setMusicMode('title');
+    if (this.gameShell) this.gameShell.classList.add('in-menu');
+    if (this.overlaySplash) this.overlaySplash.classList.add('hidden');
+    if (this.overlayMenu) this.overlayMenu.classList.remove('hidden');
+    this.overlayPause.classList.add('hidden');
+    this.overlayGameOver.classList.add('hidden');
+    if (this.overlayHangar) this.overlayHangar.classList.add('hidden');
+    this.elBossHud.classList.add('hidden');
+    this._syncLoadoutUI();
+    this._updateStaticHud();
+    this._switchMenuTab(tab);
   }
 
   pauseGame() {
@@ -502,7 +718,11 @@ class PhoenixStarfleetGame {
 
   resumeGame() {
     this.mode = 'playing';
-    const musicMode = this.boss && this.boss.alive ? (this.boss.entering ? 'boss_intro' : 'boss') : 'playing';
+    const musicMode = this.wormhole
+      ? 'slipstream'
+      : this.boss && this.boss.alive
+        ? (this.boss.entering ? 'boss_intro' : 'boss')
+        : 'playing';
     sound.setMusicMode(musicMode);
     this.overlayPause.classList.add('hidden');
   }
@@ -558,11 +778,12 @@ class PhoenixStarfleetGame {
 
     this.mode = 'playing';
     sound.setMusicMode('playing');
-    this.overlayTitle.classList.add('hidden');
+    if (this.gameShell) this.gameShell.classList.remove('in-menu');
+    if (this.overlaySplash) this.overlaySplash.classList.add('hidden');
+    if (this.overlayMenu) this.overlayMenu.classList.add('hidden');
     this.overlayPause.classList.add('hidden');
     this.overlayGameOver.classList.add('hidden');
     if (this.overlayHangar) this.overlayHangar.classList.add('hidden');
-    if (this.overlayMedals) this.overlayMedals.classList.add('hidden');
     this.elBossHud.classList.add('hidden');
 
     if (isDirectWarp) {
@@ -1688,7 +1909,10 @@ class PhoenixStarfleetGame {
   }
 
   _updateStaticHud() {
-    this.elHighscore.textContent = String(this.highscore).padStart(6, '0');
+    const hsStr = String(this.highscore).padStart(6, '0');
+    this.elHighscore.textContent = hsStr;
+    if (this.elSplashHighscore) this.elSplashHighscore.textContent = hsStr;
+    if (this.elMenuHighscore) this.elMenuHighscore.textContent = hsStr;
     this.btnMute.classList.toggle('active', !sound.muted);
   }
 

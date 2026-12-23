@@ -11,13 +11,13 @@
   <meta name="theme-color" content="#02040b" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-  <title>PHOENIX: STARFLEET HD v4.1</title>
-  <link rel="stylesheet" href="style.css?v=4.1" />
+  <title>PHOENIX: STARFLEET HD v4.2</title>
+  <link rel="stylesheet" href="style.css?v=4.2" />
 </head>
 
 <body>
   <div id="app">
-    <div id="game-shell">
+    <div id="game-shell" class="in-menu">
       <!-- Top Sci-Fi Telemetry HUD -->
       <header id="hud-top">
         <div class="hud-block hud-left">
@@ -105,40 +105,180 @@
           </div>
         </div>
 
-        <!-- Title & Ship Selection Overlay -->
-        <div id="overlay-title" class="overlay">
-          <div class="title-panel">
-            <div class="title-eyebrow">STARFLEET HD EDITION // v4.1</div>
-            <button id="audio-hint" type="button" class="audio-hint hidden">♪ TIPPEN FÜR STARTMUSIK</button>
-            <h1 class="game-title">PHOENIX <span>STARFLEET</span></h1>
-            <p class="game-subtitle">
-              Verteidige den Sektor gegen fremde Flottenverbände und durchbreche den Schildgürtel des
-              Phoenix-Mutterschiffs.
-            </p>
-
-            <div class="section-heading">WÄHLE DEIN RAUMSCHIFF</div>
-            <div id="ship-selector" class="ship-grid"></div>
-
-            <div class="difficulty-row">
-              <span class="diff-label">SCHWIERIGKEIT</span>
-              <div id="difficulty-selector" class="diff-pills"></div>
+        <!-- APP-STORE SCREEN 1: Cinematic Fullscreen Splash / Startbildschirm -->
+        <div id="overlay-splash" class="overlay splash-overlay">
+          <div class="splash-screen">
+            <div class="splash-topbar">
+              <div class="splash-chip">
+                <span class="chip-dot"></span>
+                <span>BESTLEISTUNG</span>
+                <strong id="splash-highscore">000000</strong>
+              </div>
+              <div class="splash-top-right">
+                <span class="version-chip">v4.2</span>
+                <button id="splash-audio-btn" type="button" class="icon-circle-btn" title="Musik an/aus">♪</button>
+              </div>
             </div>
 
-            <div class="difficulty-row start-sector-row">
-              <span class="diff-label">START</span>
-              <div id="sector-selector" class="diff-pills sector-pills"></div>
+            <div class="splash-center">
+              <div class="splash-eyebrow">STARFLEET COMMAND // HD EDITION</div>
+              <h1 class="splash-logo">
+                <span class="logo-top">PHOENIX</span>
+                <span class="logo-sub">STARFLEET</span>
+              </h1>
+              <button id="audio-hint" type="button" class="audio-hint hidden">♪ TIPPEN FÜR STARTMUSIK</button>
+
+              <!-- Floating Holographic Hero Flagship Showcase -->
+              <button id="splash-ship-showcase" type="button" class="hero-showcase" title="Flotte & Schiff wechseln">
+                <div class="hero-ring hero-ring-outer"></div>
+                <div class="hero-ring hero-ring-inner"></div>
+                <div class="hero-glow"></div>
+                <img id="splash-ship-img" src="assets/ships/player_vanguard_cruiser.png" alt="Flaggschiff" />
+                <div class="hero-ship-caption">
+                  <strong id="splash-ship-name">Vanguard-Klasse</strong>
+                  <span id="splash-ship-role">Forschungskreuzer · Tippen zum Wechseln</span>
+                </div>
+              </button>
+
+              <div class="splash-meta-strip">
+                <span>55 HD-SCHIFFE</span>
+                <span class="meta-sep">·</span>
+                <span>12 SEKTOREN</span>
+                <span class="meta-sep">·</span>
+                <span id="splash-medals-text">🏅 0/10 ORDEN</span>
+              </div>
             </div>
 
-            <div class="controls-legend">
-              <div><kbd>TOUCH</kbd> Finger ziehen · Doppeltipp = Schild</div>
-              <div><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> Steuern</div>
-              <div><kbd>SHIFT</kbd> Schild · <kbd>F</kbd> Photon-Salve</div>
-              <div><kbd>GAMEPAD</kbd> Bluetooth-Controller bereit</div>
+            <div class="splash-actions">
+              <button id="btn-splash-play" type="button" class="app-play-cta">
+                <span class="play-cta-main">▶ &nbsp;SPIELEN</span>
+                <span id="splash-play-sub" class="play-cta-sub">Sektor 1 · Arcade</span>
+              </button>
+              <div class="splash-secondary-row">
+                <button id="btn-open-menu" type="button" class="glass-btn">
+                  <span class="gbtn-icon">☰</span>
+                  <span>MENÜ &amp; FLOTTE</span>
+                </button>
+                <button id="btn-splash-bossrush" type="button" class="glass-btn glass-btn-boss">
+                  <span class="gbtn-icon">⚔</span>
+                  <span>BOSS-RUSH</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- APP-STORE SCREEN 2: Tabbed Flotten-Kommando Main Menu -->
+        <div id="overlay-menu" class="overlay menu-overlay hidden">
+          <div class="menu-shell">
+            <div class="menu-header">
+              <button id="btn-menu-back" type="button" class="nav-back-btn">‹ START</button>
+              <div class="menu-header-title">
+                <span class="menu-eyebrow">STARFLEET HD // v4.2</span>
+                <h2>FLOTTEN-KOMMANDO</h2>
+              </div>
+              <div class="menu-score-pill">
+                <span>🏆</span>
+                <strong id="menu-highscore">000000</strong>
+              </div>
             </div>
 
-            <div class="title-cta-row">
-              <button id="btn-start" class="primary-cta">MISSION STARTEN</button>
-              <button id="btn-medals" type="button" class="secondary-cta medals-cta">🏅 ORDEN <span id="medals-count">0/10</span></button>
+            <!-- iOS Segmented Tab Bar -->
+            <div class="menu-tabs" role="tablist">
+              <button type="button" class="menu-tab active" data-tab="fleet">🚀 FLOTTE</button>
+              <button type="button" class="menu-tab" data-tab="mission">🌌 MISSION</button>
+              <button type="button" class="menu-tab" data-tab="medals">🏅 ORDEN <span id="medals-count">0/10</span></button>
+            </div>
+
+            <!-- Scrollable Tab Content Area -->
+            <div class="menu-body">
+              <!-- TAB 1: FLOTTE (Hero Preview + 6-Ship Selector) -->
+              <section id="tab-fleet" class="menu-tab-pane active">
+                <div class="fleet-spotlight">
+                  <div class="spotlight-visual">
+                    <div class="spotlight-glow"></div>
+                    <img id="spotlight-img" src="assets/ships/player_vanguard_cruiser.png" alt="Raumschiff" />
+                  </div>
+                  <div class="spotlight-info">
+                    <div class="spotlight-head">
+                      <h3 id="spotlight-name">Vanguard-Klasse</h3>
+                      <span id="spotlight-lives" class="lives-pill">3 SCHIFFE</span>
+                    </div>
+                    <div id="spotlight-role" class="spotlight-role">Forschungskreuzer</div>
+                    <div class="spotlight-stats">
+                      <div class="spot-stat"><span>TEMPO</span><div class="spot-bar"><div id="spot-speed" class="spot-fill"></div></div></div>
+                      <div class="spot-stat"><span>FEUER</span><div class="spot-bar"><div id="spot-fire" class="spot-fill"></div></div></div>
+                      <div class="spot-stat"><span>SCHILD</span><div class="spot-bar"><div id="spot-shield" class="spot-fill"></div></div></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="menu-section-label">STERNENFLOTTEN-SCHIFF WÄHLEN</div>
+                <div id="ship-selector" class="ship-grid"></div>
+              </section>
+
+              <!-- TAB 2: MISSION (Schwierigkeit, Spezial-Modi & 12-Sektoren-Karte) -->
+              <section id="tab-mission" class="menu-tab-pane">
+                <div class="menu-section-label">SCHWIERIGKEITSGRAD</div>
+                <div id="difficulty-selector" class="segmented-diff"></div>
+
+                <div class="menu-section-label">SPEZIAL-MODI</div>
+                <div class="special-modes-grid">
+                  <button id="mode-card-warp" type="button" class="mode-card mode-warp" data-start-id="warp">
+                    <div class="mode-icon">⚡</div>
+                    <div class="mode-text">
+                      <strong>QUANTUM-SLIPSTREAM</strong>
+                      <span>Top-Down Warpkanal + Trockendock direkt fliegen</span>
+                    </div>
+                  </button>
+                  <button id="mode-card-bossrush" type="button" class="mode-card mode-boss" data-start-id="bossrush">
+                    <div class="mode-icon">⚔</div>
+                    <div class="mode-text">
+                      <strong>BOSS-RUSH MARATHON</strong>
+                      <span>Alle 7 Mutterschiffe direkt hintereinander</span>
+                    </div>
+                  </button>
+                </div>
+
+                <div class="menu-section-label">KAMPAGNEN-SEKTOREN (4 RUNDEN · 12 SEKTOREN)</div>
+                <div id="sector-selector" class="sector-rounds-grid"></div>
+                <div id="mission-preview-card" class="mission-preview-card"></div>
+              </section>
+
+              <!-- TAB 3: ORDEN & EINSTELLUNGEN -->
+              <section id="tab-medals" class="menu-tab-pane">
+                <div class="medals-progress-bar">
+                  <div class="medals-prog-top">
+                    <span>STERNENFLOTTEN-AUSZEICHNUNGEN</span>
+                    <strong id="medals-progress-label">0 / 10</strong>
+                  </div>
+                  <div class="spot-bar"><div id="medals-progress-fill" class="spot-fill gold-fill"></div></div>
+                </div>
+                <div id="medals-grid" class="medals-grid"></div>
+
+                <div class="menu-section-label">AUDIO &amp; STEUERUNG</div>
+                <div class="settings-card">
+                  <div class="settings-toggles">
+                    <button id="menu-toggle-autofire" type="button" class="toggle-chip active">AUTO-FEUER: AN</button>
+                    <button id="menu-toggle-music" type="button" class="toggle-chip active">MUSIK: AN</button>
+                    <button id="menu-toggle-sfx" type="button" class="toggle-chip active">EFFEKTE: AN</button>
+                  </div>
+                  <div class="controls-legend compact-legend">
+                    <div><kbd>TOUCH</kbd> Ziehen · Doppeltipp = Schild</div>
+                    <div><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> Steuern</div>
+                    <div><kbd>SHIFT</kbd> Schild · <kbd>F</kbd> Photon</div>
+                    <div><kbd>GAMEPAD</kbd> Bluetooth bereit</div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Pinned App-Store Bottom Launch Bar -->
+            <div class="menu-footer">
+              <div class="loadout-summary">
+                <span class="loadout-label">AKTIVES LOADOUT</span>
+                <strong id="menu-loadout-text">Vanguard-Klasse · Sektor 1 · Arcade</strong>
+              </div>
+              <button id="btn-start" type="button" class="primary-cta menu-launch-btn">▶ STARTEN</button>
             </div>
           </div>
         </div>
@@ -155,16 +295,6 @@
             </div>
             <div id="hangar-grid" class="hangar-grid"></div>
             <button id="btn-hangar-continue" class="primary-cta">WEITER ZU SEKTOR 4</button>
-          </div>
-        </div>
-
-        <!-- Medaillen-Spind Overlay -->
-        <div id="overlay-medals" class="overlay hidden">
-          <div class="modal-panel medals-panel">
-            <div class="title-eyebrow">STERNENFLOTTEN-AUSZEICHNUNGEN</div>
-            <h2>MEDAILLEN-SPIND</h2>
-            <div id="medals-grid" class="medals-grid"></div>
-            <button id="btn-medals-close" class="secondary-cta">ZURÜCK</button>
           </div>
         </div>
 
@@ -207,7 +337,7 @@
             <div id="go-newhigh" class="newhigh-banner hidden">NEUER HIGHSCORE!</div>
             <div class="modal-actions">
               <button id="btn-retry" class="primary-cta">NOCHMAL FLIEGEN</button>
-              <button id="btn-menu" class="secondary-cta">SCHIFF WECHSELN</button>
+              <button id="btn-menu" class="secondary-cta">MENÜ &amp; FLOTTE</button>
             </div>
           </div>
         </div>
@@ -215,7 +345,7 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=4.1"></script>
+  <script type="module" src="src/main.js?v=4.2"></script>
 </body>
 
 </html>
