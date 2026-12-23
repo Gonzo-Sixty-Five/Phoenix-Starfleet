@@ -5,7 +5,7 @@ import {
   PLAYER_SHIPS,
   ENEMY_TYPES,
   getBossForSector,
-} from './config.js?v=4.0';
+} from './config.js?v=4.1';
 
 export class Player {
   constructor(shipId = 'vanguard') {

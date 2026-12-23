@@ -25,10 +25,11 @@ class SoundEngine {
     this.activeVoices = 0;
     this.maxVoices = 16;
 
-    // Dual-track Music Manager (Main Theme + Boss Theme)
-    this.tracks = { main: null, boss: null };
-    this.trackVol = { main: 0, boss: 0 };
-    this.trackGains = { main: null, boss: null };
+    // Triple-track Music Manager (Main Theme + Boss Theme + Slipstream Theme)
+    this.trackNames = ['main', 'boss', 'slipstream'];
+    this.tracks = { main: null, boss: null, slipstream: null };
+    this.trackVol = { main: 0, boss: 0, slipstream: 0 };
+    this.trackGains = { main: null, boss: null, slipstream: null };
     this.trackSourcesConnected = false;
     this.activeTrack = 'main';
     this.bgmMode = 'title';
@@ -50,12 +51,13 @@ class SoundEngine {
     };
     this.tracks.main = makeTrack('assets/audio/starfleet_theme.mp3');
     this.tracks.boss = makeTrack('assets/audio/boss_theme.mp3');
+    this.tracks.slipstream = makeTrack('assets/audio/slipstream_theme.mp3');
   }
 
   _connectTracksToWebAudio() {
     if (!this.ctx || this.trackSourcesConnected) return;
     this.trackSourcesConnected = true;
-    for (const name of ['main', 'boss']) {
+    for (const name of this.trackNames) {
       const el = this.tracks[name];
       if (!el) continue;
       try {
@@ -90,6 +92,8 @@ class SoundEngine {
     if (this.bgmMode === 'title') return 0.34;
     if (this.bgmMode === 'boss_intro') return 0.74;
     if (this.bgmMode === 'boss') return 0.54;
+    if (this.bgmMode === 'slipstream') return 0.58;
+    if (this.bgmMode === 'hangar') return 0.24;
     if (this.bgmMode === 'paused' || this.bgmMode === 'gameover') return 0.18;
     return 0.11;
   }
@@ -141,6 +145,10 @@ class SoundEngine {
       const switchingToBoss = this.activeTrack !== 'boss';
       this.activeTrack = 'boss';
       this.startMusic(mode, 'boss', switchingToBoss);
+    } else if (mode === 'slipstream') {
+      const switchingToWarp = this.activeTrack !== 'slipstream';
+      this.activeTrack = 'slipstream';
+      this.startMusic(mode, 'slipstream', switchingToWarp);
     } else {
       this.activeTrack = 'main';
       this.startMusic(mode, 'main', false);
@@ -151,7 +159,7 @@ class SoundEngine {
     if (this.bgmFadeTimer) return;
     this.bgmFadeTimer = setInterval(() => {
       let allSettled = true;
-      for (const name of ['main', 'boss']) {
+      for (const name of this.trackNames) {
         const el = this.tracks[name];
         if (!el) continue;
         const target = this._targetVolumeFor(name);

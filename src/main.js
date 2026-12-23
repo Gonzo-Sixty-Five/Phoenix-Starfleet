@@ -9,13 +9,13 @@ import {
   getWavesForSector,
   POWERUP_TYPES,
   HANGAR_UPGRADES,
-} from './config.js?v=4.0';
-import { assets } from './assets.js?v=4.0';
-import { sound } from './audio.js?v=4.0';
-import { StarfieldBackground } from './background.js?v=4.0';
-import { GamepadManager } from './gamepad.js?v=4.0';
-import { SlipstreamWormhole } from './wormhole.js?v=4.0';
-import { MedalManager, MEDAL_CATALOG } from './medals.js?v=4.0';
+} from './config.js?v=4.1';
+import { assets } from './assets.js?v=4.1';
+import { sound } from './audio.js?v=4.1';
+import { StarfieldBackground } from './background.js?v=4.1';
+import { GamepadManager } from './gamepad.js?v=4.1';
+import { SlipstreamWormhole } from './wormhole.js?v=4.1';
+import { MedalManager, MEDAL_CATALOG } from './medals.js?v=4.1';
 import {
   Player,
   Enemy,
@@ -28,8 +28,8 @@ import {
   FloatingText,
   PlayerDestructionFX,
   BossDestructionFX,
-} from './entities.js?v=4.0';
-import { Renderer } from './renderer.js?v=4.0';
+} from './entities.js?v=4.1';
+import { Renderer } from './renderer.js?v=4.1';
 
 const HIGHSCORE_KEY = 'phoenix_starfleet_highscore_v1';
 
@@ -301,9 +301,11 @@ class PhoenixStarfleetGame {
       sound.unlock();
       if (!sound.musicMuted) {
         const musicMode =
-          this.mode === 'playing' && this.boss && this.boss.alive
-            ? (this.boss.entering ? 'boss_intro' : 'boss')
-            : this.mode;
+          this.mode === 'playing' && this.wormhole
+            ? 'slipstream'
+            : this.mode === 'playing' && this.boss && this.boss.alive
+              ? (this.boss.entering ? 'boss_intro' : 'boss')
+              : this.mode;
         sound.setMusicMode(musicMode);
       }
     };
@@ -609,6 +611,7 @@ class PhoenixStarfleetGame {
     this.mode = 'hangar';
     this.wormhole = null;
     this.elBossHud.classList.add('hidden');
+    sound.setMusicMode('hangar');
     this._renderHangarUI();
     if (this.overlayHangar) this.overlayHangar.classList.remove('hidden');
   }
@@ -758,7 +761,7 @@ class PhoenixStarfleetGame {
     this.powerUps = [];
     this.wormhole = new SlipstreamWormhole(completedRound);
     this.elBossHud.classList.remove('hidden');
-    sound.setMusicMode('playing');
+    sound.setMusicMode('slipstream');
     sound.playWarpEntry();
     this.screenFlash = 0.65;
     this.screenFlashColor = 'rgba(130, 245, 255, 0.58)';

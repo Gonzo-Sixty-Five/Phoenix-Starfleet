@@ -1,4 +1,4 @@
-import { PLAYER_SHIPS, ENEMY_TYPES, BOSS_ROSTER } from './config.js?v=4.0';
+import { PLAYER_SHIPS, ENEMY_TYPES, BOSS_ROSTER } from './config.js?v=4.1';
 
 class AssetManager {
   constructor() {
